@@ -1,5 +1,9 @@
 name: Release
 
+# one CurseForge project for both editions. with no -g the packager reads the
+# Interface value from both TOCs and tags the file for Retail and Forever.
+# -beta.N tags go up as beta files.
+
 on:
   push:
     tags: ['v*']
@@ -9,21 +13,8 @@ permissions:
 
 jobs:
   release:
-    name: Release (${{ matrix.flavor }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - flavor: retail
-            curse-id: '1856950'
-            github-release: true
-          - flavor: forever
-            curse-id: '1856653'
-            github-release: false
     uses: The-Broken-Compass/.github/.github/workflows/addon-release.yml@main
     with:
-      curse-id: ${{ matrix.curse-id }}
-      game-version: ${{ matrix.flavor }}
-      github-release: ${{ matrix.github-release }}
+      curse-id: '1856653'
     secrets:
       CF_API_KEY: ${{ secrets.CF_API_KEY }}
