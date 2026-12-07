@@ -2,14 +2,19 @@
 
 Campfire Tales ships as two editions from one source tree: Forever (WoW: Forever) and Retail. Up to 0.2.7 they were built separately; Retail versions carried a `-retail.N` suffix.
 
-## 0.2.8 (unreleased)
+## 0.2.8 (beta)
+
+Upstream released this as 0.2.8-forever.1 and 0.2.8-retail.1, a paired feature-parity release. The two are now one package.
 
 - One source tree for both editions. `CampfireTales_Mainline.toc` loads on Retail and `CampfireTales_Camelot.toc` on WoW: Forever; each TOC names its edition in `## X-Edition`.
-- Forever now runs the same core, journal, roleplay and network code as Retail, including the guards for restricted values and chat lockdown. Forever's starter library is unchanged: the same 589 entries, IDs and order.
-- Forever-only library packs, and Forever's wording where a shared pack differs, moved into `Forever*.lua` files that only the Forever TOC loads.
-- The version shown in the journal comes from the release tag, and the journal header shows the edition.
-- Releases are packaged and uploaded to CurseForge by GitHub Actions.
-- The README now covers both editions; the full user guide moved to `docs/guide.md`.
+- Matching journal, story transport, listener invitations, acceptance receipts, permissions, backup, book collector and optional TRP3 support in both editions.
+- Unit identity, zone, group membership, TRP3 and chat results are guarded: restricted or unavailable values are never read as public data.
+- Story sharing needs a successful messaging result on Retail. Forever keeps support for the older chat and addon-message API conventions.
+- Messaging lockdown is respected where the client reports it. Retail refuses if the restriction check is missing or unknown; Forever accepts a missing check but refuses a locked or unknown one.
+- The journal header shows the edition and the build from the release tag.
+- Forever-only library packs, and Forever's wording where a shared pack differs, live in `Forever*.lua` files that only the Forever TOC loads. Both starter libraries are unchanged: 589 entries on Forever, 1,163 on Retail.
+- Interface targets and per-character saved-variable names are unchanged.
+- Releases are packaged and uploaded to CurseForge by GitHub Actions. The full user guide moved to `docs/guide.md`.
 
 ## 0.2.7 (minimap hotfix)
 
