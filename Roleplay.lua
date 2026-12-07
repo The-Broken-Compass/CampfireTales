@@ -2,9 +2,7 @@ local _, CT = ...
 -- Optional, read-only bridge to Total RP 3. Never modifies its profiles,
 -- requests remote data, changes RP status, or uses an RP name as a route.
 local function call(fn,...)
-    if type(fn)~="function" then return nil end
-    local ok,value=pcall(fn,...)
-    if ok and CT.safe(value) then return value end
+    return CT.publicCall(fn,...)
 end
 local function api()
     if CT.db and CT.db.settings.trp3==false then return nil end

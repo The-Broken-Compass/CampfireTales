@@ -32,7 +32,8 @@ end
 -- Retail can withhold values or restrict APIs in specific contexts.
 -- Treat unavailable data as unknown; never try to unwrap secret values.
 function CT.publicCall(fn,...)
-    if type(fn)~="function" then return nil end
+    if not CT.safe(fn) or type(fn)~="function" then return nil end
+    for i=1,select("#",...) do if not CT.safe(select(i,...)) then return nil end end
     local ok,a,b=pcall(fn,...)
     if ok and CT.safe(a) and CT.safe(b) then return a,b end
 end
@@ -229,20 +230,23 @@ function CT.split(body, limit)
     return chunks
 end
 function CT.locked()
-    -- Fail closed if the Retail restriction predicate is unavailable.
-    local state=CT.publicCall(C_ChatInfo and C_ChatInfo.InChatMessagingLockdown)
-    return state~=false
+    -- Retail requires a known unlocked state. Forever can also use clients
+    -- without this predicate; if provided but unknown or locked, refuse.
+    local predicate=C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if CT.edition=="Forever" and CT.safe(predicate) and predicate==nil then return false end
+    return CT.publicCall(predicate)~=false
 end
 function CT.tell(text,channel)
     if CT.locked() then return false,"Chat is restricted right now." end
+    if not CT.safe(channel) or type(channel)~="string" then return false,"Choose a narration channel." end
     if channel=="PARTY" and not CT.grouped() then return false,"You are not in a party." end
     if channel=="RAID" and not CT.raided() then return false,"You are not in a raid." end
     if channel=="GUILD" and not CT.guilded() then return false,"You are not in a guild." end
     if not CT.safe(text) or type(text)~="string" or text=="" then return false,"No text to tell." end
     local fn=(C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-    if not fn then return false,"Chat API unavailable." end
+    if not CT.safe(fn) or type(fn)~="function" then return false,"Chat API unavailable." end
     local ok,result=pcall(fn,CT.plain(text),channel)
-    if not ok or not CT.safe(result) or result==false or (type(result)=="number" and result~=0) then return false,"Chat could not be sent." end
+    if not ok or not CT.safe(result) or (result~=nil and result~=true and result~=0) then return false,"Chat could not be sent." end
     return true
 end
 function CT.startCapture(speaker,channel,session,permission)
