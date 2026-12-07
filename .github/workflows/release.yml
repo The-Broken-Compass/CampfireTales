@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release (${{ matrix.flavor }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: retail
+            curse-id: '1856950'
+            github-release: true
+          - flavor: forever
+            curse-id: '1856653'
+            github-release: false
+    uses: The-Broken-Compass/.github/.github/workflows/addon-release.yml@main
+    with:
+      curse-id: ${{ matrix.curse-id }}
+      game-version: ${{ matrix.flavor }}
+      github-release: ${{ matrix.github-release }}
+    secrets:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
