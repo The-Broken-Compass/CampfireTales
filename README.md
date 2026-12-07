@@ -20,12 +20,12 @@ Campfire Tales is a roleplaying journal and player-to-player rumour network for 
 
 ## Editions
 
-Campfire Tales is built for two clients from the same code. Each has its own CurseForge project.
+Campfire Tales is built for two clients from the same code and ships as one download on [CurseForge](https://www.curseforge.com/projects/1856653). Install it into either client and it loads the right edition.
 
-| Edition | Client | Interface | World Library | Download |
-| --- | --- | --- | --- | --- |
-| Retail | World of Warcraft (Midnight) | 120107 | 1,163 entries | [CurseForge](https://www.curseforge.com/projects/1856950) |
-| Forever | World of Warcraft: Forever | 16001 | 589 entries | [CurseForge](https://www.curseforge.com/projects/1856653) |
+| Edition | Client | Interface | World Library |
+| --- | --- | --- | --- |
+| Retail | World of Warcraft (Midnight) | 120107 | 1,163 entries |
+| Forever | World of Warcraft: Forever | 16001 | 589 entries |
 
 The editions share the journal, storytelling, sharing, backup and book features. They differ in their World Library, which follows each client's world: Retail covers Azeroth up to Midnight, and Forever covers its own roster, including Zephras Isle, the Skyborne and Forever's dungeons, raids and factions. Players exchange stories with others on the same client.
 
