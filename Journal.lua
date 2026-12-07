@@ -294,7 +294,7 @@ local function check(parent,text,x,y)
     local t=label(parent,text,x+25,y-5,"GameFontHighlightSmall",muted)
     return b,t
 end
-local icon=f:CreateTexture(nil,"ARTWORK") icon:SetSize(40,40) icon:SetPoint("TOPLEFT",16,-14) icon:SetTexture("Interface\\Icons\\Spell_Fire_Campfire")
+local icon=f:CreateTexture(nil,"ARTWORK") icon:SetSize(40,40) icon:SetPoint("TOPLEFT",16,-14) icon:SetTexture(CT.ICON_TEXTURE)
 label(f,"CAMPFIRE TALES",66,-17,"GameFontNormalLarge")
 label(f,"THE HEARTHSIDE JOURNAL   /   v"..CT.version,67,-40,"GameFontHighlightSmall",muted)
 local close=CreateFrame("Button",nil,f,"UIPanelCloseButton") close:SetPoint("TOPRIGHT",-5,-5)
@@ -534,7 +534,6 @@ for i,channel in ipairs({"PARTY","RAID","GUILD"}) do
 end
 local namesLabel=label(modal,"Character names (comma separated; optional)",14,-282,"GameFontHighlightSmall",muted)
 local names=box(modal,18,-299,414,24,1300)
-local circleAudience
 f:HookScript("OnHide",function() clearFormFocus() search:ClearFocus() mfield:ClearFocus() names:ClearFocus() end)
 local mode,entry,chunks,index
 local action,back,previous,invite
@@ -564,12 +563,7 @@ local function refreshInvite()
     local routes=mode=="tell" and not pendingChannel and not sentAny and entry and CT.canNarrate(entry) and not CT.sessionActive() and selectedRoutes()
     local active=type(routes)=="table" and #routes>0
     invite:SetEnabled(active)
-    if circleAudience and CT.circleStatus then
-        local circles=CT.circleStatus()
-        local available=(mode=="tell" or mode=="share") and #circles.members>0
-        if available then circleAudience:Show() else circleAudience:Hide() end
-        circleAudience:SetEnabled(available and not CT.sessionActive() and not sentAny and not pendingChannel)
-    end
+
 end
 local function hideConfirmation()
     pendingChannel=nil
@@ -630,16 +624,7 @@ invite=button(modal,"Invite listeners",119,-377,128,function()
 end)
 for _,b in pairs(groupChecks) do b:HookScript("OnClick",refreshInvite) end
 names:HookScript("OnTextChanged",refreshInvite)
-circleAudience=button(modal,"Circle only",325,-273,114,function()
-    if not CT.circleStatus or (mode~="tell" and mode~="share") or CT.sessionActive() or sentAny or pendingChannel then return end
-    local members=CT.circleStatus().members
-    if #members==0 then return end
-    for _,b in pairs(groupChecks) do b:SetChecked(false) end
-    names:SetText(table.concat(members,", "))
-    mhelp:SetText("Circle members filled as named recipients; group boxes cleared. Narration still uses normal chat, not a private circle channel.")
-    refreshInvite()
-end)
-circleAudience:Hide()
+
 -- A separate, explicit hardware click confirms the channel before narration.
 -- The confirmation is specific to the current channel, including mid-tale changes.
 confirmation=panel(modal,22,-62,412,177)
@@ -719,7 +704,7 @@ function CT.UpdateCapture()
     end
 end
 local function reviewCapture()
-    if CT.CloseCircle then CT.CloseCircle() end
+    if CT.CloseBooks then CT.CloseBooks() end
     if CT.CloseLibrary then CT.CloseLibrary() end
     local draft=CT.db.captureDraft
     if not draft then return end
@@ -744,7 +729,7 @@ function CT.CaptureEnded(draft)
     if mode=="capture" then modal:Hide() mode=nil end
 end
 openPanel=function(which,e,target)
-    if CT.CloseCircle then CT.CloseCircle() end
+    if CT.CloseBooks then CT.CloseBooks() end
     if CT.CloseLibrary then CT.CloseLibrary() end
     if which=="capture" and CT.db.captureDraft then reviewCapture() return end
     if mode=="tell" then clearNarrationSession() end
@@ -829,6 +814,7 @@ function CT.RefreshUI()
     refreshList()
     refreshInvite()
     if CT.RefreshLibrary then CT.RefreshLibrary() end
+    if CT.RefreshBooks then CT.RefreshBooks() end
 end
 local initialized=false
 function CT.toggle()
@@ -842,8 +828,10 @@ SLASH_CAMPFIRETALES1="/campfire"
 SLASH_CAMPFIRETALES2="/cft"
 SlashCmdList.CAMPFIRETALES=function(msg)
     msg=CT.trim(msg):lower()
+    local minimapAction=msg:match("^minimap%s+(.+)$")
+    if (msg=="minimap" or minimapAction) and CT.minimapCommand then CT.minimapCommand(minimapAction or "show") return end
     if msg=="cancel" then CT.cancelShare() return end
-    if (msg=="circle" or msg=="circles") and CT.OpenCircle then CT.OpenCircle() return end
+    if (msg=="books" or msg=="book") and CT.OpenBooks then CT.OpenBooks() return end
     if msg=="library" and CT.OpenLibrary then CT.OpenLibrary() return end
     if msg=="backup" and CT.OpenBackup then CT.OpenBackup() return end
     if msg=="target" and CT.OpenTarget then CT.OpenTarget() return end
@@ -916,7 +904,7 @@ pReview=button(prompt,"Review",202,-139,88,function()
     local p=current
     if validPrompt(p) and p.type=="entry" then
         local e=CT.find(p.id,CT.db.inbox)
-        if CT.CloseCircle then CT.CloseCircle() end
+        if CT.CloseBooks then CT.CloseBooks() end
         if CT.CloseLibrary then CT.CloseLibrary() end
         if mode=="tell" then clearNarrationSession() end
         names:ClearFocus() mfield:ClearFocus() modal:Hide() mode=nil
@@ -962,56 +950,6 @@ function CT.NotifyOffer(e) enqueue({type="entry",id=e.id}) end
 function CT.NotifyInvite(item) CT.print(item.sender.." invites you to listen: "..item.title) enqueue({type="invite",key=item.key,sender=item.sender,narration=item.narration,title=item.title}) end
 function CT.NotifyCaptureReady() enqueue({type="capture"}) end
 function CT.NotifyRequest(item) enqueue({type="request",key=item.key,sender=item.sender}) end
--- Circle invitations must never wait behind an unanswered tale or capture
--- review. Keep this non-modal prompt independent and above the journal.
-do
-    local invite=CreateFrame("Frame","CampfireTalesCirclePrompt",UIParent,"BackdropTemplate")
-    invite:SetSize(420,170) invite:SetPoint("TOP",UIParent,"TOP",0,-155)
-    invite:SetFrameStrata("FULLSCREEN_DIALOG") invite:SetClampedToScreen(true)
-    invite:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=14,insets={left=3,right=3,top=3,bottom=3}})
-    invite:SetBackdropColor(.09,.07,.055,.99) invite:SetBackdropBorderColor(.74,.49,.27,1)
-    invite:EnableMouse(true) invite:SetMovable(true) invite:RegisterForDrag("LeftButton")
-    invite:SetScript("OnDragStart",invite.StartMoving) invite:SetScript("OnDragStop",invite.StopMovingOrSizing)
-    invite:Hide()
-    label(invite,"Fireside Circle invitation",15,-12,"GameFontNormalLarge")
-    local text=label(invite,"",15,-41,"GameFontHighlight")
-    text:SetWidth(390) text:SetWordWrap(true)
-    local current
-    local deferred={}
-    local function respond(accept)
-        if not current then return end
-        local ok,err=CT.circleRespond(current.key,accept)
-        if not ok then text:SetText(CT.plain(err)) return end
-        CT.RefreshCircleInvites()
-    end
-    button(invite,"Join",15,-132,120,function() respond(true) end)
-    button(invite,"Decline",149,-132,120,function() respond(false) end)
-    button(invite,"Later",283,-132,120,function()
-        if current then deferred[current.key]=true end
-        CT.RefreshCircleInvites()
-    end)
-    function CT.RefreshCircleInvites()
-        local list=CT.circleInvitations()
-        local first
-        for _,item in ipairs(list) do
-            if not deferred[item.key] then first=item break end
-        end
-        for k in pairs(deferred) do
-            if not CT.circleInviteValid(k) then deferred[k]=nil end
-        end
-        if not first then current=nil invite:Hide() return end
-        if not current or first.key~=current.key then
-            current=first
-            text:SetText(CT.plain(CT.actorLabel(first.sender).." invites you to a Fireside Circle. Joining shares your character name with members, but sends or records no tales. You can also respond in /cft circle."))
-        end
-        if not invite:IsShown() then invite:Show() end
-    end
-    function CT.NotifyCircleInvite(item)
-        CT.print(CT.actorLabel(item.sender).." invited you to a fireside circle. Open /cft circle if you missed the prompt.")
-        CT.RefreshCircleInvites()
-    end
-end
-
 -- Acceptance receipts are informational and separate from actionable
 -- incoming offers. Never steal keyboard focus or require a response.
 do
@@ -1123,7 +1061,7 @@ bRestore=button(backup,"Restore page",390,-453,156,function()
     say("Backup restored: "..result.added.." added to the journal.")
 end)
 function CT.OpenBackup()
-    if CT.CloseCircle then CT.CloseCircle() end
+    if CT.CloseBooks then CT.CloseBooks() end
     if not CT.db then return end
     if CT.CloseLibrary then CT.CloseLibrary() end
     if not f:IsShown() then CT.toggle() end
@@ -1230,7 +1168,7 @@ do
     rp:SetScript("OnEvent",function() if rp:IsVisible() then refreshTarget() end end)
     function CT.CloseTargetPanel() rp:Hide() end
     function CT.OpenTarget()
-        if CT.CloseCircle then CT.CloseCircle() end
+        if CT.CloseBooks then CT.CloseBooks() end
         if not CT.db then return end
         if CT.CloseLibrary then CT.CloseLibrary() end
         if not f:IsShown() then CT.toggle() end
@@ -1415,11 +1353,12 @@ local function buildLibrary()
         drawSubjects() refreshPreview()
     end
     find:SetScript("OnTextChanged",function() pg=1 chosen=nil draw() end)
+    button(lib,"Collected books",603,-10,156,function() CT.OpenBooks() end)
     button(lib,"Close",765,-10,90,function() CT.CloseLibrary() end)
     function CT.CloseLibrary() find:ClearFocus() lib:Hide() end
     function CT.RefreshLibrary() if lib:IsVisible() then draw() end end
     function CT.OpenLibrary()
-        if CT.CloseCircle then CT.CloseCircle() end
+        if CT.CloseBooks then CT.CloseBooks() end
         if not CT.db then return end
         if not f:IsShown() then CT.toggle() end
         if modal:IsVisible() then
@@ -1435,164 +1374,137 @@ local function buildLibrary()
 end
 buildLibrary()
 
--- The circle is an optional audience shortcut, not a second storytelling UI.
--- A single panel, no queue, leader, chat feed, or ready/waiting screen.
-if CT.circleStatus then
-    local circle=panel(f,100,-88,700,490)
-    circle:SetFrameLevel(f:GetFrameLevel()+65) circle:EnableMouse(true) circle:Hide()
-    label(circle,"FIRESIDE CIRCLES",16,-12,"GameFontNormalLarge")
-    local sub=label(circle,"Invite anyone, tell naturally, leave whenever you like.",16,-37,"GameFontHighlightSmall",muted)
-    sub:SetWidth(670)
-    local summary=label(circle,"",16,-61,"GameFontHighlight")
-    summary:SetWidth(670)
-    local roster=panel(circle,14,-83,278,340)
-    label(roster,"BY THE FIRE",12,-9,"GameFontNormal")
-    local members={}
-    for i=1,12 do
-        members[i]=label(roster,"",12,-34-(i-1)*23,"GameFontHighlightSmall",muted)
-        members[i]:SetWidth(254) members[i]:SetWordWrap(false)
+-- The World Library has two independent shelves: original RP material and
+-- game books discovered by reading. Books never become network offers.
+do
+    local shelf=panel(f,15,-66,870,535)
+    shelf:SetFrameLevel(f:GetFrameLevel()+65) shelf:EnableMouse(true) shelf:Hide()
+    label(shelf,"THE WORLD LIBRARY / COLLECTED BOOKS",16,-12,"GameFontNormalLarge")
+    local intro=label(shelf,"Open books, scrolls and notes in the game to collect their pages here.",16,-37,"GameFontHighlightSmall",muted)
+    intro:SetWidth(835)
+    local collection=check(shelf,"Automatically collect pages",16,-63)
+    local counter=label(shelf,"",325,-68,"GameFontHighlightSmall",muted)
+    local listing=panel(shelf,15,-94,310,426)
+    label(listing,"SEARCH COLLECTED BOOKS",10,-9,"GameFontHighlightSmall",muted)
+    local find=box(listing,10,-28,290,24,100)
+    local filter="All"
+    local listPage,bookPage,selected=1,1,nil
+    local filters,rows={},{}
+    local draw,drawPage
+    for i,kind in ipairs({"All","Complete","Incomplete"}) do
+        filters[kind]=button(listing,kind,10+(i-1)*98,-58,94,function()
+            filter=kind listPage=1 bookPage=1 selected=nil draw()
+        end)
     end
-    local incomingLabel=label(roster,"",12,-100,"GameFontHighlight")
-    incomingLabel:SetWidth(254) incomingLabel:SetWordWrap(true) incomingLabel:Hide()
-    local function respondInline(accept)
-        local item=CT.circleInvitations()[1]
-        if item then
-            local ok,err=CT.circleRespond(item.key,accept)
-            if not ok then CT.print(err) end
+    local matches=label(listing,"",12,-89,"GameFontHighlightSmall",muted)
+    for i=1,8 do
+        local row=CreateFrame("Button",nil,listing,"BackdropTemplate")
+        row:SetPoint("TOPLEFT",10,-109-(i-1)*35) row:SetSize(290,33)
+        row:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
+        row.heading=label(row,"",5,-3,"GameFontHighlightSmall")
+        row.heading:SetWidth(280) row.heading:SetWordWrap(false)
+        row.sub=label(row,"",5,-17,"GameFontHighlightSmall",muted)
+        row.sub:SetWidth(280) row.sub:SetWordWrap(false)
+        row:SetScript("OnClick",function(self)
+            if self.book then selected=self.book.id bookPage=1 draw() end
+        end)
+        rows[i]=row
+    end
+    local listCount=label(listing,"",116,-401,"GameFontHighlightSmall",muted)
+    local prev=button(listing,"< Books",10,-392,93,function() listPage=listPage-1 selected=nil bookPage=1 draw() end)
+    local nxt=button(listing,"Books >",207,-392,93,function() listPage=listPage+1 selected=nil bookPage=1 draw() end)
+    local detail=panel(shelf,335,-94,520,426)
+    local heading=label(detail,"Your bookshelf is empty",12,-10,"GameFontNormalLarge")
+    heading:SetWidth(496) heading:SetWordWrap(true)
+    local meta=label(detail,"",12,-50,"GameFontHighlightSmall",muted)
+    meta:SetWidth(496) meta:SetWordWrap(true)
+    local words,scroll=scrollBox(detail,10,-91,500,282,CT.MAX_BOOK_PAGE_BYTES*2,true)
+    local progress=label(detail,"",12,-380,"GameFontHighlightSmall",muted)
+    progress:SetWidth(496)
+    local pageInfo=label(detail,"",207,-407,"GameFontHighlightSmall",muted)
+    local prevPage=button(detail,"Previous page",12,-395,140,function() bookPage=bookPage-1 drawPage() end)
+    local nextPage=button(detail,"Next page",368,-395,140,function() bookPage=bookPage+1 drawPage() end)
+    local shownID,shownPage,shownRaw
+    drawPage=function()
+        local book=CT.bookFind(selected)
+        if not book then
+            heading:SetText("No book selected")
+            meta:SetText("Open a readable object or item in Azeroth to begin collecting.")
+            words:SetText("") progress:SetText("Books are personal reference material, separate from your tales.")
+            pageInfo:SetText("") prevPage:Disable() nextPage:Disable()
+            shownID,shownPage,shownRaw=nil,nil,nil
+            return
         end
+        local pages,total,complete=CT.bookProgress(book)
+        local max=total or 1
+        for n in pairs(book.pages) do if n>max then max=n end end
+        bookPage=math.max(1,math.min(bookPage,max))
+        heading:SetText(CT.plain(book.title))
+        meta:SetText(CT.plain("First found: "..(book.location~="" and book.location or "Unknown location")..(book.creator~="" and ("  |  From: "..book.creator) or "").."\n"..(complete and "Complete book" or "Incomplete book").."  |  "..pages.." page(s) collected"))
+        local raw=book.pages[bookPage]
+        if shownID~=selected or shownPage~=bookPage or shownRaw~=raw then
+            words:SetText(raw and CT.plain(CT.bookDisplay(raw)) or "This page has not been read. Reopen the original book and turn to this page.")
+            words:SetCursorPosition(0) scroll:SetVerticalScroll(0)
+            shownID,shownPage,shownRaw=selected,bookPage,raw
+        end
+        progress:SetText(complete and "All pages collected. Read here whenever you like." or "Return to the original and read the remaining pages to complete this book.")
+        pageInfo:SetText(bookPage.." / "..(total and tostring(total) or "?"))
+        prevPage:SetEnabled(bookPage>1) nextPage:SetEnabled(bookPage<max)
     end
-    local acceptInvite=button(roster,"Accept invite",12,-230,254,function() respondInline(true) end)
-    local declineInvite=button(roster,"Decline invite",12,-260,254,function() respondInline(false) end)
-    acceptInvite:Hide() declineInvite:Hide()
-    local toolsPanel=panel(circle,302,-83,384,340)
-    label(toolsPanel,"INVITE A PLAYER",12,-10,"GameFontNormal")
-    local field=box(toolsPanel,14,-35,356,25,100)
-    local inviteNamed,inviteTarget,refresh
-    local info=label(circle,"",16,-429,"GameFontHighlightSmall",muted)
-    info:SetWidth(478) info:SetWordWrap(true)
-    local tip=label(toolsPanel,"Select a visible player or enter a character name.",12,-95,"GameFontHighlightSmall",muted)
-    tip:SetWidth(360) tip:SetWordWrap(true)
-    local candidateRows={}
-    local candidatePage=1
-    local pageText,prev,nextPage
-    local leave
-    local function report(text)
-        info:SetText(CT.plain(text or ""))
-        say(text)
-    end
-    function CT.CircleInviteAction(name)
-        name=CT.trim(name)
-        local allowed,err=CT.circleCanInvite(name)
-        if not allowed then report(err) CT.print(err) return end
-        rpConfirm({{channel="WHISPER",target=name}},function()
-            local ok,msg=CT.circleInvite(name)
-            if ok then report("Invitation sent to "..CT.actorLabel(name)..". They can join or decline.")
-            else report(msg) CT.print(msg) end
-            if refresh then refresh() end
-        end)
-    end
-    inviteNamed=button(toolsPanel,"Invite",12,-66,174,function() CT.CircleInviteAction(field:GetText()) end)
-    inviteTarget=button(toolsPanel,"Invite target",196,-66,176,function()
-        local name=CT.circleTarget()
-        if name then CT.CircleInviteAction(name) else report("Target another player first.") end
-    end)
-    label(toolsPanel,"NEARBY / GROUP (as visible to the client)",12,-124,"GameFontHighlightSmall",muted)
-    for i=1,5 do
-        local row=button(toolsPanel,"",12,-144-(i-1)*29,360,function(self)
-            if self.candidate then field:SetText(self.candidate.name) field:ClearFocus() end
-        end)
-        row:SetScript("OnEnter",function(self)
-            if self.candidate and GameTooltip then
-                GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-                GameTooltip:SetText(CT.plain(CT.actorLabel(self.candidate.name).." / "..self.candidate.source))
-                GameTooltip:Show()
-            end
-        end)
-        row:SetScript("OnLeave",function() if GameTooltip then GameTooltip:Hide() end end)
-        candidateRows[i]=row
-    end
-    pageText=label(toolsPanel,"",129,-301,"GameFontHighlightSmall",muted)
-    prev=button(toolsPanel,"<",12,-293,76,function() candidatePage=candidatePage-1 refresh() end)
-    nextPage=button(toolsPanel,">",296,-293,76,function() candidatePage=candidatePage+1 refresh() end)
-    button(circle,"Close",598,-10,86,function() CT.CloseCircle() end)
-    leave=button(circle,"Leave circle",512,-445,174,function()
-        CT.circleLeave() report("You can continue ordinary roleplay and storytelling.")
-    end)
-    refresh=function()
+    draw=function()
         if not CT.db then return end
-        local state=CT.circleStatus()
-        local text=state.joining and ("Joining "..CT.actorLabel(state.joining).." ...")
-            or state.active and ((#state.members+1).." / "..state.max.." around the fire  |  "..#state.pending.." pending ("..state.delivered.." delivered)")
-            or "No active circle. Your first invitation starts one."
-        summary:SetText(CT.plain(text))
-        local invitations=CT.circleInvitations()
-        local item=invitations[1]
-        members[1]:SetText(item and "INVITATION RECEIVED" or state.active and CT.plain(CT.actorLabel(CT.name()).." (you)") or "Invite someone to begin.")
-        if item then
-            incomingLabel:SetText(CT.plain(CT.actorLabel(item.sender).." invites you to join a circle."..(#invitations>1 and ("\n"..(#invitations-1).." additional invitation(s).") or "")))
-            incomingLabel:Show() acceptInvite:Show() declineInvite:Show()
-        else
-            incomingLabel:Hide() acceptInvite:Hide() declineInvite:Hide()
-        end
-        for i=2,#members do
-            local name=state.members[i-1]
-            members[i]:SetText(name and CT.plain(CT.actorLabel(name)) or "")
-        end
-        leave:SetText(state.joining and "Cancel joining" or "Leave circle")
-        leave:SetEnabled(state.active or state.joining~=nil)
-        local canInvite=CT.circleCanInvite(CT.trim(field:GetText()))
-        inviteNamed:SetEnabled(canInvite and true or false)
-        local target=CT.circleTarget()
-        inviteTarget:SetEnabled(target and CT.circleCanInvite(target) and true or false)
-        local list=CT.circleCandidates()
-        local eligible={}
-        for _,candidate in ipairs(list) do
-            if CT.circleCanInvite(candidate.name) then eligible[#eligible+1]=candidate end
-        end
-        local pages=math.max(1,math.ceil(#eligible/#candidateRows))
-        candidatePage=math.max(1,math.min(pages,candidatePage))
-        for i,row in ipairs(candidateRows) do
-            local candidate=eligible[(candidatePage-1)*#candidateRows+i]
-            row.candidate=candidate
-            if candidate then
-                row:SetText(CT.plain(CT.clean(CT.actorLabel(candidate.name),46).." / "..candidate.source))
+        collection:SetChecked(CT.db.settings.collectBooks)
+        local complete=0
+        for _,b in ipairs(CT.db.books) do local _,_,done=CT.bookProgress(b) if done then complete=complete+1 end end
+        counter:SetText(#CT.db.books.." discovered  |  "..complete.." complete")
+        local list=CT.bookList(find:GetText(),filter)
+        local pages=math.max(1,math.ceil(#list/#rows))
+        listPage=math.max(1,math.min(listPage,pages))
+        local visible=false
+        for i,row in ipairs(rows) do
+            local b=list[(listPage-1)*#rows+i]
+            row.book=b
+            if b then
+                if selected==b.id then visible=true end
+                local count,total,done=CT.bookProgress(b)
+                row.heading:SetText(CT.plain(CT.clean(b.title,72)))
+                row.sub:SetText(CT.plain((done and "Complete" or (count.."/"..(total or "?").." pages")).."  |  "..b.location))
                 row:Show()
             else row:Hide() end
         end
-        pageText:SetText(#eligible.." available  |  "..candidatePage.." / "..pages)
-        prev:SetEnabled(candidatePage>1) nextPage:SetEnabled(candidatePage<pages)
-        if state.full then tip:SetText("Circle full. Wait for a member to leave.")
-        elseif state.joining then tip:SetText("Finish joining or cancel before inviting.")
-        else tip:SetText("Select a visible player or enter a character name.") end
+        if not visible then
+            local first=list[(listPage-1)*#rows+1]
+            selected=first and first.id or nil bookPage=1
+        end
+        for _,row in ipairs(rows) do
+            if row.book and row.book.id==selected then row:SetBackdropColor(.33,.22,.12,1) row:LockHighlight()
+            else row:SetBackdropColor(.17,.13,.10,1) row:UnlockHighlight() end
+        end
+        for kind,b in pairs(filters) do if kind==filter then b:LockHighlight() else b:UnlockHighlight() end end
+        matches:SetText(#list.." matching books")
+        listCount:SetText(listPage.." / "..pages) prev:SetEnabled(listPage>1) nxt:SetEnabled(listPage<pages)
+        drawPage()
     end
-    field:SetScript("OnTextChanged",function() if circle:IsVisible() then inviteNamed:SetEnabled(CT.circleCanInvite(CT.trim(field:GetText())) and true or false) end end)
-    local elapsed=0
-    circle:SetScript("OnUpdate",function(_,dt)
-        elapsed=elapsed+dt
-        if elapsed>=1 then elapsed=0 refresh() end
+    collection:SetScript("OnClick",function(self)
+        CT.setCollectBooks(self:GetChecked()) draw()
     end)
-    function CT.RefreshCircle()
-        refreshInvite()
-        if circle:IsVisible() then refresh() end
-    end
-    function CT.CloseCircle() field:ClearFocus() circle:Hide() end
-    function CT.OpenCircle()
+    find:SetScript("OnTextChanged",function() listPage=1 selected=nil bookPage=1 draw() end)
+    button(shelf,"Tales & rumors",603,-10,156,function() CT.OpenLibrary() end)
+    button(shelf,"Close",765,-10,90,function() CT.CloseBooks() end)
+    function CT.CloseBooks() find:ClearFocus() shelf:Hide() end
+    function CT.RefreshBooks() if shelf:IsVisible() then draw() end end
+    function CT.OpenBooks()
         if not CT.db then return end
         if not f:IsShown() then CT.toggle() end
-        if modal:IsVisible() then say("Close the Tell, Pass along or Listen window first.") return end
+        if modal:IsVisible() then
+            say("Close the Tell, Pass along or Listen window before reading collected books.")
+            return
+        end
         clearFormFocus() search:ClearFocus() btext:ClearFocus() backup:Hide()
         CT.CloseLibrary() CT.CloseTargetPanel()
-        circle:Show() refresh()
-        info:SetText("Use Circle only in Tell aloud or Pass along to fill recipients. Chat channel confirmation and sharing permissions still apply.")
+        shelf:Show() draw()
     end
-    f:HookScript("OnHide",CT.CloseCircle)
-    button(f,"Fireside Circles",449,-22,132,CT.OpenCircle)
+    f:HookScript("OnHide",CT.CloseBooks)
+    button(f,"Collected Books",449,-22,132,CT.OpenBooks)
 end
 
-local launcher=CreateFrame("Button","CampfireTalesMinimapButton",Minimap)
-launcher:SetSize(30,30) launcher:SetPoint("TOPRIGHT",Minimap,"TOPRIGHT",3,-30)
-launcher:SetNormalTexture("Interface\\Icons\\Spell_Fire_Campfire")
-launcher:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square","ADD")
-launcher:SetScript("OnClick",CT.toggle)
-launcher:SetScript("OnEnter",function(self) GameTooltip:SetOwner(self,"ANCHOR_LEFT") GameTooltip:SetText("Campfire Tales") GameTooltip:AddLine("Open your hearthside journal",1,1,1) GameTooltip:Show() end)
-launcher:SetScript("OnLeave",function() GameTooltip:Hide() end)

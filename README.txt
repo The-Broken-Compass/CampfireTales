@@ -1,4 +1,4 @@
-CAMPFIRE TALES | v0.2.5
+CAMPFIRE TALES | v0.2.7
 Every fire has a story. Every road carries a rumor.
 
 A standalone roleplaying journal and player-to-player rumor network.
@@ -24,11 +24,29 @@ INSTALL
 3. Launch the game, enable Campfire Tales on the character screen.
    Updating from earlier versions: overwrite files in the existing CampfireTales
    addon folder. Do not remove the WTF folder or SavedVariables.
-   The old Gathering.lua file, if present, is no longer loaded. Overwriting
-   is sufficient; no saved data needs to be deleted.
-4. Type /campfire or /cft, or click the small campfire minimap icon.
+   Old Gathering.lua and Circles.lua files, if present, are no longer
+   loaded. You may remove those two obsolete files. No saved data needs
+   to be deleted.
+4. Type /campfire or /cft, or left-click the gold compass/campfire
+   minimap icon. Right-click it for the World Library. Drag it around
+   the minimap to move it; your position is saved per character.
+   If it is missing, type /cft minimap reset.
    Click World Library (or type /cft library) for the 589-entry collection.
-   Click Fireside Circles (or type /cft circle) to invite your friends.
+   Click Collected Books (or type /cft books) to browse books you have read.
+
+MINIMAP ICON
+The original campfire-and-compass icon is bundled with this release,
+so it does not depend on a game texture name or another addon.
+- Left-click to toggle your journal.
+- Right-click to open the World Library.
+- Left-drag around the edge of the minimap; position persists.
+- /cft minimap show  displays the icon (also /cft minimap).
+- /cft minimap hide  hides the icon until you choose Show.
+- /cft minimap reset  restores visibility and the default lower-left
+  position. If a minimap management addon collects icons, also check
+  its addon-button menu. Standard /cft commands always work.
+The launcher waits for the minimap to load and follows its size.
+It does not send chat, change your target or modify your journal.
 
 QUICKSTART TUTORIAL: AN EVENING BY THE FIRE
 These quickstart examples are fictional practice entries. The separate World
@@ -51,9 +69,9 @@ You can work through the examples alone up to the multiplayer steps.
    later. This is a different action from inviting someone to listen.
 6. Try your own retelling, favorite a tale, search for a title, and make
    a local backup. See the examples in the corresponding sections below.
-7. Optional: open Fireside Circles and invite a friend. Once they join,
-   Circle only in Tell aloud or Pass along fills the audience for you.
-   See the Fireside Circles tutorial below.
+7. Optional: open a readable book or scroll in the game and turn through
+   its pages. Open /cft books to see the collected copy. See the Collected
+   Books tutorial below.
 
 No meeting setup or host is needed. The journal belongs to your character.
 Telling means speaking the passages into normal game chat; listening means
@@ -112,11 +130,11 @@ Use TRP3 when available: enabled by default; uncheck to turn the bridge
 off entirely. All target actions except opening a TRP3 profile remain.
 Warn about IC/OOC status: enabled by default. A known OOC status (your own
 or a named recipient's) produces a confirmation before a request, named
-offer, listener invite, circle invite or manual listening. Your known OOC
+offer, listener invite or manual listening. Your known OOC
 status is also shown in the existing narration-channel confirmation.
 Suppress new RP invitations while OOC: optional, off by default. When
 your known TRP3 status is OOC, ignore new listener invitations and
-tale requests and circle invitations, without interrupting an active session.
+tale requests and listener invitations, without interrupting an active session.
 Ordinary saved-entry offers still reach the inbox. Receive offers remains
 the separate global incoming-offer/invitation switch. No invitations
 are silently blocked when TRP3 is absent, inactive or status is unknown.
@@ -139,131 +157,71 @@ and actual UI fit still require live testing on Forever, not Retail.
 
 KEEPING THE CAMPFIRE NATURAL
 The formal Gatherings feature was retired in v0.2.0. Fireside Circles
-is a new, optional redesign, not the return of that meeting system.
-No host, assigned speaker, ready check, turn queue or waiting room.
-Simply roleplay around a fire with friends. Anyone can offer a story,
-invite a willing listener or pass along a rumor whenever they like.
-All ordinary journal actions work even if nobody forms a circle.
-Previously saved gathering stories and notes remain ordinary journal
-entries; former gathering metadata and messages are not used.
+were retired in v0.2.6. No extra session setup, roster, circle shortcut,
+right-click circle menu, or membership invitation is required. The
+ordinary Tell aloud, Invite listeners, Pass along, Ask for a tale,
+Target / RP and chat capture features remain. Previously saved stories,
+private notes and other journal data are retained. Old circle and
+gathering packets are ignored.
 
-FIRESIDE CIRCLES (introduced in v0.2.4)
-A Fireside Circle is a temporary, voluntary list of fellow roleplayers
-for convenient named-recipient invitations and sharing. It works
-without a WoW party, raid, guild or TRP3, subject to the game's normal
-addon whisper restrictions. Both participants need v0.2.4 or later
-for circle invitations. For the invitation prompt hotfix, update both
-participants to v0.2.5. Older clients can still exchange ordinary
-compatible stories and use the separate listener invitation feature.
+NEW IN v0.2.6: COLLECTED BOOKS
+The World Library now has two shelves. Tales & rumors contains the 589
+original, optional RP entries. Collected Books is a personal archive
+of native game books, notes, scrolls and other objects/items that open
+the game's readable text window. It automatically records each page
+when the game displays it. No catalog of Blizzard-authored book text
+is bundled or downloaded. You discover books by playing the game.
 
-Three ways to invite someone:
-1. Right-click another player's portrait or compatible unit menu, then
-   choose Invite to Fireside Circle. This option is added through the
-   client's supported menu extension API where available. If the menu
-   does not offer it, target the person and use method 2.
-2. Open Fireside Circles in the journal header (/cft circle), target
-   the player and click Invite target. No setup or Start button needed.
-3. In Fireside Circles, select a name in Nearby / Group, then click
-   Invite. You can also type a character name (Name-Realm if needed)
-   and click Invite. The first invitation starts your local circle.
+Open Collected Books from the journal header, the World Library's
+Collected books button, or /cft books. The shelf shows:
+- A searchable list of books, including title, creator (when exposed
+  by the game), first-discovery zone and pages collected.
+- All, Complete and Incomplete filters.
+- A read-only reader with Previous page and Next page, separate from
+  the original game reading window. Native markup is rendered as plain
+  text; embedded illustrations are represented by a placeholder.
+- Automatically collect pages checkbox. Disable it to stop future
+  collection; existing books stay saved.
 
-Nearby / Group is a best-effort list, not a proximity radar. It shows
-other players accessible through the current target, mouseover,
-available nameplate units and current party/raid roster. Group players
-can be far away. No hidden-player search, /who scan or automatic
-network discovery occurs. Friendly nameplates and exposed unit data
-affect the results. The list cannot know who has Campfire Tales
-installed before you invite them. Players can be missing from it;
-Invite target or the manual name field remains available.
+Tutorial: collecting and completing a book
+1. Open /cft books. Make sure Automatically collect pages is checked.
+2. Close the journal and find a readable book on a table, bookshelf, or
+   in your inventory. Open it normally. The first visible page is
+   collected automatically, with a short notification in your chat log.
+3. Turn to the next page using the game's own reading window. Read
+   every page, including the final one. The addon never turns pages for
+   you or modifies the original book window.
+4. Close the book. Open /cft books. Select its title to reread the pages.
+   If you reached the end and every page was collected, it is marked
+   Complete. Otherwise it remains Incomplete. Unknown final page counts
+   are shown as ? until the game's reader reports the final page.
+5. Read a multi-page book only partway, close it, /reload, and open it
+   again. Read the remaining pages. Progress is saved across sessions.
+   Rereading the same title and text does not add a duplicate.
+6. Search for a phrase from the book, its title, creator or the location
+   where first discovered. Switch to Complete or Incomplete to filter.
+7. Turn off Automatically collect pages, open another readable book,
+   then check that it was not added. Re-enable collection when ready.
 
-Joining and leaving:
-- The recipient receives a dedicated, non-blocking Fireside Circle
-  invitation naming the inviter, even if a story prompt is unanswered
-  or the journal is closed. Join accepts; Decline does not add them.
-  Later dismisses the prompt without joining. Open /cft circle and use
-  Accept invite or Decline invite in the By the Fire panel before it
-  expires. The chat notification also directs you there.
-- The inviter sees a delivery confirmation in chat and a delivered
-  count next to pending invitations. Delivered is not joined. A missing
-  delivery receipt triggers brief private retries using the same
-  invitation; a duplicate never creates another prompt. If no receipt
-  arrives, verify both versions, actual character name, Receive offers,
-  optional TRP3 OOC suppression, and that the recipient has left any
-  previous circle. Existing v0.2.4 recipients do not send delivery
-  confirmations, but can still accept normally.
-  No story is sent, no conversation is recorded, and no WoW party or
-  raid membership is created or modified.
-- Joining shares your actual game-character name with confirmed circle
-  participants through addon whispers. Optional TRP3 display names
-  are resolved locally; profiles and notes are not exchanged.
-- Anyone in the circle may invite another player. The first inviter
-  has no special role; they can leave without ending the others' circle.
-- The small By the Fire list shows confirmed members. Unanswered
-  invitations are counted separately. A successful invite send is
-  not proof that the other player joined.
-- Close hides the panel; the circle remains active. Leave circle
-  exits locally and notifies reachable members. Cancel joining cancels
-  an accepted invitation that has not finished connecting.
-- One circle per character session. Leave your current circle before
-  accepting another circle's invitation. An invitation normally expires
-  in 90 seconds. Retry after a brief pause if it was declined or expired.
-- Current implementation is meant for small RP groups, with up to
-  12 participants including yourself per local roster. Invite one player
-  at a time near capacity to avoid competing last-seat invitations.
-  Membership is best-effort over whispers, not a server-side group.
-- Periodic private presence messages repair missed introductions and
-  detect disconnection. A nonresponding member is removed after about
-  two minutes. A fresh invite is needed after a reload or disconnection.
-  Circles are not saved in SavedVariables, journals or backups.
-- Receive offers and optional TRP3 IC/OOC warnings/suppression apply
-  to new circle invitations. Turning off incoming invitations does
-  not itself leave an existing circle. Use Leave circle to do so.
-
-Tutorial: William, Rani and Cait around a fire
-1. All three install this release and log in. Meet at a fire in the
-   same area. No WoW party is required. Check Receive offers is enabled.
-2. William targets Rani, right-clicks her portrait and selects
-   Invite to Fireside Circle. If the menu option is not present, open
-   Fireside Circles and click Invite target instead.
-3. Rani clicks Join in the dedicated invitation. If she missed it or
-   chose Later, she opens /cft circle and clicks Accept invite. Open
-   /cft circle on both clients. After their connection completes, each should see two participants. William
-   should see Rani's join notice in chat. Nobody is listening yet.
-4. Rani targets Cait or picks Cait in the Nearby / Group list, then
-   invites her. Cait clicks Join. All three should eventually see
-   the same three confirmed members. This demonstrates that any member
-   can invite, without the original inviter doing anything.
-5. Close the circle panel. William learns a Public story from World
-   Library, opens the journal copy, and clicks Tell aloud.
-6. Click Circle only. It replaces the named-recipient field with the
-   current confirmed circle members (excluding yourself) and clears
-   Party, Raid and Guild selections. Review and edit the names if
-   needed. Click it again if membership changes before sending.
-7. Choose SAY and click Invite listeners. Rani clicks Listen; Cait
-   declines or simply reads the live chat. Confirm /say at the start
-   and tell each passage. Only Rani's consented capture starts. She
-   reviews and saves the draft when William finishes.
-8. Cait opens a Public rumor, clicks Pass along, then Circle only.
-   Review the names and click Send offers. William and Rani can
-   independently accept, decline or defer. Cait sees each acceptance
-   receipt. No library entries are passed simply by joining a circle.
-9. William opens Fireside Circles and clicks Leave circle. Rani and
-   Cait remain together, and either can immediately tell a tale,
-   share a rumor or invite William again. No host transfer required.
-10. Everyone closes the panel or leaves when finished. Normal journal
-    entries, capture drafts, private notes, favorites and permissions
-    are unaffected.
-
-IMPORTANT: Circle only is a recipient shortcut, not a private chat
-channel. In Tell aloud, it only chooses recipients for the separate
-listener invitation. Narration still goes to the chosen SAY, EMOTE,
-PARTY, RAID, GUILD or YELL chat channel and can be heard by others in
-that channel/range. The usual first-passage channel confirmation stays
-in place. Join does not consent to capture; each story still requires
-a separate listening invitation or consensual manual capture.
-In Pass along, named recipients receive individual offers. All existing
-permission checks, source attribution, receipt, backup and private note
-rules apply. Joining a circle grants no special sharing privileges.
+Scope and privacy
+- This collects readable game objects/items which use the standard
+  ITEM_TEXT_READY event. It cannot retrieve books you have not opened,
+  enumerate all server books, or retroactively recover old reads.
+  Quest dialogue, chat, mail and other separate UI systems are not
+  recorded. If a book uses a custom reader or inaccessible API values,
+  it may not be collected. Report such examples to the creator.
+- Start at page one each time to identify the book reliably. If you
+  reload while halfway through a book, reopen it from the first page.
+- Book pages are stored locally per character; they do not use the
+  500-entry journal limit, do not become shareable Tales or Rumors, and
+  are not transmitted. The ordinary permission-filtered journal backup
+  does not include book texts. To back up the collected books, close the
+  game and copy the character's CampfireTales.lua SavedVariables file
+  under the WTF folder to private storage. Do not distribute game book
+  text as part of addon releases or public backup strings.
+- The original title and page text are retained in SavedVariables.
+  Distinct titles or different observed text can create separate books,
+  even when two readable objects have the same display name.
 
 THE JOURNAL
 Tales: folktales, ghost stories, songs, histories and personal adventures.
@@ -273,8 +231,8 @@ Stars: favorite entries. Mark the Star checkbox and save to add an entry.
 The active journal tab is highlighted rather than greyed out.
 World Library: separate optional catalog of 589 ready-to-tell tales and
 RP rumor seeds. Nothing is added until you choose Learn entry.
-Fireside Circles: optional temporary peer list for quick invitation and
-sharing audiences. No host or extra storytelling workflow.
+Collected Books: automatically discovered readable game books and notes
+in a local, searchable, read-only personal bookshelf.
 Search works across titles, text, authors, places, tags, sources and reliability.
 
 CREATE A TALE OR RUMOR
@@ -724,19 +682,42 @@ https://www.zockify.com/forever/reputation/
 FUTURE RELEASES
 - Further regional collections as Forever evolves, longer stories,
   future raid releases and more player-created folklore.
-- Refine the new lightweight Fireside Circles experience based on
-  live Forever feedback, particularly menu availability, nearby player
-  discovery, invitation timing and roster usability.
+- Improve the collected-books experience after live testing, especially
+  special reader types, page layout, and discovery metadata.
 
 LIMITS
 500 saved entries, 60 pending offers, 12,000 text bytes per entry.
-12 participants per local fireside circle roster, including yourself.
+Collected books: 5,000 books, up to 512 pages per book and 65,536 bytes
+per game page, independent of the journal. Oversized or inaccessible
+pages are skipped instead of being silently truncated.
 Very long transfers may take around a minute or longer due to throttling.
 Chat restrictions, trial accounts, faction and other server limitations
 may prevent certain operations. Transfers can expire and be retried.
 Changes to public entry content receive a new ID; private edits do not.
 
-CHANGELOG: v0.2.5 (Forever invitation hotfix)
+CHANGELOG: v0.2.7 (minimap hotfix)
+- Rebuilt the minimap launcher using a bundled original campfire and
+  broken-compass texture, explicit click and drag handling, and a frame
+  level above the map. Updated the journal and AddOns list icon.
+- Added saved per-character icon position and visibility, left/right
+  click shortcuts, and /cft minimap show, hide and reset.
+- All existing stories, book collection, permissions and data retained.
+- Verified minimap geometry, late initialization, reload, clicks, drag,
+  resize, slash recovery and journal/library integration in UI mocks.
+- Live icon visibility remains to be verified on the native client.
+
+CHANGELOG: v0.2.6 (Forever)
+- Retired Fireside Circles: removed roster, circle-only audience,
+  right-click invitation, standalone prompts, membership transport,
+  and retries. Older FC messages are ignored.
+- Added automatic local game book discovery and page collection.
+- Added a searchable read-only bookshelf with progress indicators,
+  complete/incomplete filters, location, creator and opt-out.
+- All 589 original library entries, normal storytelling, consent,
+  permissions, journal backups and optional TRP3 remain unchanged.
+- Added book collection and circle-retirement regression tests.
+
+CHANGELOG: v0.2.5 (retired Fireside invitation hotfix)
 - Dedicated Fireside Circle prompt, independent of other pending offers
   and displayed above the journal without stealing keyboard focus.
 - Later and direct Accept invite / Decline invite in the circle panel.
@@ -746,7 +727,7 @@ CHANGELOG: v0.2.5 (Forever invitation hotfix)
 - Added regressions for blocked prompts, closed journal, deferred
   acceptance, withdrawal/expiry, and dropped invitation/receipt.
 
-CHANGELOG: v0.2.4
+CHANGELOG: v0.2.4 (Fireside Circles retired in v0.2.6)
 - Added optional Fireside Circles with no host or storyteller queue.
 - Added direct portrait/unit-menu, target, manual name and visible-player
   invitations, consent prompts, shared membership and leave controls.
@@ -858,7 +839,7 @@ CHANGELOG: v0.1.1
 - Captured tales automatically receive an editable storyteller-based title.
 - No changes to the saved-variable schema or transfer protocol.
 
-LIVE TEST PLAN / v0.2.5
+LIVE TEST PLAN / v0.2.7
 Use William, Rani and Cait (or any three players). Install the same build.
 Do not delete actual journal contents to test restoration.
 
@@ -910,41 +891,33 @@ Do not delete actual journal contents to test restoration.
    verify learned status. Remove only a disposable learned copy and
    verify it may be learned again. Check that previously learned v0.2.2
    stories still display Open journal entry instead of Learn entry.
-9. Test the new Fireside Circles tutorial with three ungrouped players.
-   Verify direct right-click invite, actual recipient name, Decline and
-   Join. Keep an unrelated story offer open on the recipient; the new
-   separate Fireside prompt should still appear. Repeat with the journal
-   closed. Choose Later, then /cft circle > Accept invite. Before the
-   recipient joins, the sender should see delivery confirmation but no
-   new roster member; after joining, both rosters should populate.
-   Repeat with Decline invite; neither roster should add the recipient. If menu support is absent, report the exact unit menu and use
-   Invite target. Try a normal player portrait and party portrait.
-   Compare the Nearby / Group list with visible target/nameplates and
-   group members; do not expect it to detect every nearby person.
-   Check that opening or closing this panel, selecting candidates or
-   merely joining never sends chat, offers, or starts capture. With
-   three confirmed members, try an invitation from a non-initiator,
-   Circle only in both Tell aloud and Pass along, and the first story
-   channel confirmation. Check group boxes are cleared and actual names
-   are prefilled. Test Decline, deferred story acceptance, permissions,
-   optional TRP3 warnings and suppression, and Receive offers off.
-   Original inviter leaves: remaining members continue ordinary RP
-   and can invite again. Test /reload and disconnect expiry (allow
-   roughly two minutes), withdraw an unanswered invite by leaving the
-   circle, and re-invite. Older clients ignore circle invitations.
+9. Upgrade from v0.2.5 and verify no Fireside Circles button, circle
+   invitation menu or prompt, circle-only shortcut or circle network
+   traffic remains. Verify normal targeted stories, listener invites,
+   consent, channel selection, group sharing and acceptance receipts.
+10. Follow the Collected Books tutorial. Test a single-page note and a
+    multi-page world book, with the journal closed. Leave a book partly
+    read, /reload, then finish all its pages. Confirm rereading does not
+    duplicate it. Try title/body/location search, page navigation, and
+    the automatic collection toggle. Verify normal journal backups
+    contain only eligible stories and rumors, not game book texts.
+
+Minimap hotfix test: /reload and confirm the icon appears on the
+lower-left rim. Left-click to open/close the journal; right-click to
+open the World Library. Drag it to another position and reload. Use
+/cft minimap hide, show and reset; verify it stays hidden on reload
+when requested. Test with standard and customized minimap layouts.
 
 TESTING STATUS
 All seven initial v0.1.0 live tests passed, as reported by the group.
-All eleven v0.2.5 offline test suites passed, including the new multi-client
-circle simulation and expanded UI mocks. Coverage includes consent, concurrent
-invitations, founder departure, member sync/expiry, lost welcome and intro
-recovery, target/menu/candidate discovery, circle audience shortcut, no focus
-theft, privacy, upgrade, 589 library entries, storage, backup, editor,
-permissions, story transport, listening, TRP3 and acceptance receipts.
-Live Forever verification remains necessary, especially the client-specific
-right-click menu extension, nameplate visibility, actual UI dimensions,
-addon whisper delivery/limits and TRP3 behavior. Retail support is planned,
-not claimed.
+All twelve v0.2.7 offline test suites passed, including minimap
+controls and collection events, multi-page and incomplete reads, reload, duplicates, same-title
+variants, read-only bookshelf UI, retirement of old circle packets, 589
+library entries, upgrade, storage, journal backup, editor, permissions,
+story transport, listening, TRP3 and acceptance receipts.
+Live Forever verification remains necessary, especially native reader
+event behavior, special book types, actual UI dimensions, addon whisper
+delivery/limits and TRP3 behavior. This ZIP targets Forever only.
 For any issue, provide the client version, test step, actual vs expected
 behavior, and screenshot or full Lua error. Enable /console scriptErrors 1
 and /reload if an error is not otherwise shown.
@@ -953,10 +926,13 @@ TECHNICAL
 Core.lua: model, journal storage, capture and narration.
 Roleplay.lua: optional TRP3 bridge, status and targeted request protocol.
 Network.lua: bounded version-2 packet protocol, incoming offers and receipts.
-Circles.lua: temporary consent-based FC addon-whisper membership protocol,
-bounded synchronization, client-visible candidate list and optional menu
-extensions. No dependency on the retired Gathering.lua or its packets.
+Books.lua: event-driven local item-text collection, original page storage,
+progress, duplicate detection and searchable read-only page previews.
+Retired Circles.lua and Gathering.lua are no longer loaded.
 Journal.lua: interface and player-driven interactions.
+Minimap.lua: standalone clickable/drag-enabled launcher, visibility and
+position settings, size/load handling, and slash recovery commands.
+Media/CampfireIcon.tga: original 64 x 64 RGBA campfire-and-compass icon.
 LibraryData.lua: original v0.2.2 catalog and extensible pack constructor.
 LibraryCities/Zones/Dungeons/Raids/Races/Factions/Classes/NightTales.lua:
 original world library content by category and longer horror tales.
@@ -966,5 +942,6 @@ Forever interface target verified from developer repositories.
 API reference: Blizzard-generated Forever ChatInfoDocumentation.lua:
 https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_APIDocumentationGenerated/ChatInfoDocumentation.lua
 
-Blizzard UI menu API reference (feature-detected; verify on Forever):
-https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_Menu/11_0_0_MenuImplementationGuide.lua
+Native item-text reader reference (Blizzard UI source mirror):
+https://github.com/satan666/WOW-UI-SOURCE/blob/master/FrameXML/ItemTextFrame.lua
+The Forever 1.60.1 client must still be tested with live readable objects.

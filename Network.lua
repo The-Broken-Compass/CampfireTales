@@ -3,7 +3,6 @@ local PREFIX="CampfireTales"
 local legacyFields={"id","title","body","kind","truth","author","location","tags","heardFrom","created","trail"}
 local fields={"id","title","body","kind","truth","author","location","tags","heardFrom","created","trail","permission","rootId","parentId"}
 local partial, queue={},nil
-local circleTurn=true
 local nextTransfer=0
 function CT.encode(e)
     e=CT.publicProjection(e)
@@ -302,7 +301,6 @@ end
 function CT.tick()
     local now=CT.now()
     if CT.rpTick then CT.rpTick(now) end
-    if CT.circleTick then CT.circleTick(now) end
     for k,v in pairs(partial) do if now-v.at>180 then partial[k]=nil end end
     for k,v in pairs(invites) do if now-v.at>=600 then invites[k]=nil end end
     if CT.capture and CT.capture.session and ((CT.capture.finishAt and now>=CT.capture.finishAt) or now-CT.capture.lastActivity>=600) then CT.finishInvitedCapture() end
@@ -314,14 +312,6 @@ function CT.tick()
         local ok,res=sendPacket(control.packet,control.route)
         if ok or (res~=3 and res~=8) then table.remove(controlQueue,1) end
         return
-    end
-    if CT.circleSendNext then
-        -- Alternate with a queued story to prevent a busy circle from
-        -- starving long transfers; if nothing is queued, send a circle packet.
-        if not queue or circleTurn then
-            circleTurn=false
-            if CT.circleSendNext(now) then return end
-        else circleTurn=true end
     end
     if not queue then return end
     if now-queue.started>180 then advanceRoute(false,"expired") return end
@@ -338,7 +328,8 @@ function CT.receive(prefix,msg,channel,sender)
     if not CT.safe(prefix) or not CT.safe(channel) or prefix~=PREFIX or not CT.safe(msg) or not CT.safe(sender) or type(msg)~="string" or type(sender)~="string" then return end
     if #msg>255 or (sender==CT.name() or sender==CT.name():match("^[^-]+")) then return end
     if channel~="WHISPER" and channel~="PARTY" and channel~="GUILD" and channel~="RAID" then return end
-    if msg:match("^FC:") then if CT.receiveCircle then CT.receiveCircle(msg,channel,sender) end return end
+    -- Legacy circle invitations are deliberately ignored; no response or session.
+    if msg:match("^FC:") then return end
     if msg:match("^SA:") then acceptedReceipt(msg:sub(4),channel,sender) return end
     if (msg:match("^TQ:") or msg:match("^TA:")) and CT.receiveRPRequest then CT.receiveRPRequest(msg,channel,sender) return end
     if not CT.db.settings.receive and not msg:match("^[EA]:") then return end

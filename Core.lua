@@ -1,5 +1,6 @@
 local _, CT = ...
-CT.version = "0.2.5"
+CT.version = "0.2.7"
+CT.ICON_TEXTURE = "Interface\\AddOns\\CampfireTales\\Media\\CampfireIcon.tga"
 CT.MAX_BODY = 12000
 CT.MAX_ENTRIES = 500
 CT.MAX_INBOX = 60
@@ -42,8 +43,11 @@ function CT.init()
     local d = CampfireTalesDB
     if type(d.entries) ~= "table" then d.entries = {} end
     if type(d.inbox) ~= "table" then d.inbox = {} end
+    if type(d.books) ~= "table" then d.books = {} end
+    d.bookSerial = tonumber(d.bookSerial) or 0
     if type(d.settings) ~= "table" then d.settings = {} end
     if d.settings.receive == nil then d.settings.receive = true end
+    if d.settings.collectBooks == nil then d.settings.collectBooks = true end
     if d.settings.trp3 == nil then d.settings.trp3 = true end
     if d.settings.rpWarnings == nil then d.settings.rpWarnings = true end
     if d.settings.rpSuppressOOC == nil then d.settings.rpSuppressOOC = false end
@@ -53,6 +57,7 @@ function CT.init()
     if CT.normalizePermission then
         for _,list in ipairs({d.entries,d.inbox}) do for _,e in ipairs(list) do CT.normalizePermission(e) end end
     end
+    if CT.RefreshMinimap then CT.RefreshMinimap() end
 end
 function CT.entry(raw)
     if type(raw) ~= "table" then return nil,"Invalid entry." end
