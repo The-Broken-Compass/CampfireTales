@@ -296,7 +296,7 @@ local function check(parent,text,x,y)
 end
 local icon=f:CreateTexture(nil,"ARTWORK") icon:SetSize(40,40) icon:SetPoint("TOPLEFT",16,-14) icon:SetTexture(CT.ICON_TEXTURE)
 label(f,"CAMPFIRE TALES",66,-17,"GameFontNormalLarge")
-label(f,"THE HEARTHSIDE JOURNAL   /   v"..CT.version,67,-40,"GameFontHighlightSmall",muted)
+label(f,(CT.edition=="Retail" and "RETAIL EDITION" or "THE HEARTHSIDE JOURNAL").."   /   v"..CT.version,67,-40,"GameFontHighlightSmall",muted)
 local close=CreateFrame("Button",nil,f,"UIPanelCloseButton") close:SetPoint("TOPRIGHT",-5,-5)
 local status=label(f,"",18,-614,"GameFontHighlightSmall",muted) status:SetWidth(680)
 local function say(msg) status:SetText(CT.plain(msg or "")) end
@@ -549,9 +549,9 @@ end
 local function resetAudience()
     names:Enable() names:SetText("")
     for _,b in pairs(groupChecks) do b:SetChecked(false) b:Enable() end
-    groupChecks.PARTY:SetEnabled(IsInGroup())
-    groupChecks.RAID:SetEnabled(IsInRaid())
-    groupChecks.GUILD:SetEnabled(IsInGuild())
+    groupChecks.PARTY:SetEnabled(CT.grouped())
+    groupChecks.RAID:SetEnabled(CT.raided())
+    groupChecks.GUILD:SetEnabled(CT.guilded())
 end
 local function selectedRoutes()
     local groups={}
@@ -797,12 +797,12 @@ audienceEvents:RegisterEvent("PLAYER_GUILD_UPDATE")
 audienceEvents:SetScript("OnEvent",function()
     if mode=="tell" or mode=="share" then
         if not CT.sessionActive() and not (mode=="share" and CT.permission(entry)=="Confidential") then
-            groupChecks.PARTY:SetEnabled(IsInGroup())
-            groupChecks.RAID:SetEnabled(IsInRaid())
-            groupChecks.GUILD:SetEnabled(IsInGuild())
-            if not IsInGroup() then groupChecks.PARTY:SetChecked(false) end
-            if not IsInRaid() then groupChecks.RAID:SetChecked(false) end
-            if not IsInGuild() then groupChecks.GUILD:SetChecked(false) end
+            groupChecks.PARTY:SetEnabled(CT.grouped())
+            groupChecks.RAID:SetEnabled(CT.raided())
+            groupChecks.GUILD:SetEnabled(CT.guilded())
+            if not CT.grouped() then groupChecks.PARTY:SetChecked(false) end
+            if not CT.raided() then groupChecks.RAID:SetChecked(false) end
+            if not CT.guilded() then groupChecks.GUILD:SetChecked(false) end
         end
         refreshInvite()
     end

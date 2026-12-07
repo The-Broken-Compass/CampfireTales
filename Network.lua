@@ -30,11 +30,12 @@ function CT.decode(s,version)
     return CT.entry(e)
 end
 function CT.register()
-    if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
-        local ok,res=pcall(C_ChatInfo.RegisterAddonMessagePrefix,PREFIX)
-        CT.networkReady=ok and (res==true or res==0 or (Enum and Enum.RegisterAddonMessagePrefixResult and res==Enum.RegisterAddonMessagePrefixResult.DuplicatePrefix))
+    CT.networkReady=false
+    if C_ChatInfo and type(C_ChatInfo.RegisterAddonMessagePrefix)=="function" then
+        local res=CT.publicCall(C_ChatInfo.RegisterAddonMessagePrefix,PREFIX)
+        CT.networkReady=res==true or res==0 or res==1
         if C_ChatInfo.IsAddonMessagePrefixRegistered then
-            CT.networkReady=C_ChatInfo.IsAddonMessagePrefixRegistered(PREFIX)
+            CT.networkReady=CT.publicCall(C_ChatInfo.IsAddonMessagePrefixRegistered,PREFIX)==true
         end
     end
 end
@@ -99,11 +100,11 @@ local function validRoute(channel,target)
     if channel=="WHISPER" then
         if CT.trim(target)=="" then return false,"Enter a recipient." end
     elseif channel=="PARTY" then
-        if not IsInGroup() then return false,"You are not in a party." end
+        if not CT.grouped() then return false,"You are not in a party." end
     elseif channel=="RAID" then
-        if not IsInRaid() then return false,"You are not in a raid." end
+        if not CT.raided() then return false,"You are not in a raid." end
     elseif channel=="GUILD" then
-        if not IsInGuild() then return false,"You are not in a guild." end
+        if not CT.guilded() then return false,"You are not in a guild." end
     else return false,"Unsupported channel." end
     return true
 end
@@ -136,8 +137,10 @@ function CT.routes(groups,names)
     return result
 end
 local function sendPacket(packet,route)
+    if CT.locked() or not C_ChatInfo or type(C_ChatInfo.SendAddonMessage)~="function" then return false,"Messaging restricted" end
     local ok,res=pcall(C_ChatInfo.SendAddonMessage,PREFIX,packet,route.channel,route.target)
-    if ok and (res==0 or res==true or res==nil) then return true end
+    if not ok or not CT.safe(res) then return false,"Messaging API refused the packet" end
+    if res==0 or res==true or res==nil then return true end
     return false,res
 end
 local function describe(route)
@@ -325,6 +328,7 @@ function CT.tick()
     else advanceRoute(false,res) end
 end
 function CT.receive(prefix,msg,channel,sender)
+    if not CT.db or CT.locked() then return end
     if not CT.safe(prefix) or not CT.safe(channel) or prefix~=PREFIX or not CT.safe(msg) or not CT.safe(sender) or type(msg)~="string" or type(sender)~="string" then return end
     if #msg>255 or (sender==CT.name() or sender==CT.name():match("^[^-]+")) then return end
     if channel~="WHISPER" and channel~="PARTY" and channel~="GUILD" and channel~="RAID" then return end

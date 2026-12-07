@@ -44,6 +44,7 @@ for _,pack in ipairs(CT.libraryPacks) do
     end
 end
 CT.libraryPacks=nil CT.addWorldPack=nil
+CT.foreverAfter=nil CT.foreverReplace=nil
 for cat,set in pairs(subjects) do
     local list={}
     for subject in pairs(set) do list[#list+1]=subject end

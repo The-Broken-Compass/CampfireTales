@@ -1,0 +1,37 @@
+## Interface: 120107
+## Title: Campfire Tales (Retail)
+## Notes: Every fire has a story. Every road carries a rumor.
+## Version: @project-version@
+## OptionalDeps: totalRP3
+## SavedVariablesPerCharacter: CampfireTalesDB
+## IconTexture: Interface\AddOns\CampfireTales\Media\CampfireIcon.tga
+## X-Edition: Retail
+## X-Curse-Project-ID: 1856950
+
+Core.lua
+Roleplay.lua
+Permissions.lua
+LibraryData.lua
+LibraryCities.lua
+LibraryZones.lua
+LibraryDungeons.lua
+LibraryRaids.lua
+LibraryRaces.lua
+LibraryFactions.lua
+LibraryClasses.lua
+LibraryNightTales.lua
+RetailRaces.lua
+RetailClasses.lua
+RetailCities.lua
+RetailZones.lua
+RetailDungeons.lua
+RetailRaids.lua
+RetailFactions.lua
+RetailContext.lua
+Library.lua
+Network.lua
+Books.lua
+Backup.lua
+Editor.lua
+Journal.lua
+Minimap.lua

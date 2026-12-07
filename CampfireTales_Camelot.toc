@@ -1,10 +1,13 @@
 ## Interface: 16001
 ## Title: Campfire Tales
 ## Notes: Every fire has a story. Every road carries a rumor.
-## Version: 0.2.7
+## Version: @project-version@
 ## OptionalDeps: totalRP3
 ## SavedVariablesPerCharacter: CampfireTalesDB
 ## IconTexture: Interface\AddOns\CampfireTales\Media\CampfireIcon.tga
+## X-Edition: Forever
+## X-Curse-Project-ID: 1856653
+
 Core.lua
 Roleplay.lua
 Permissions.lua
@@ -17,6 +20,14 @@ LibraryRaces.lua
 LibraryFactions.lua
 LibraryClasses.lua
 LibraryNightTales.lua
+ForeverData.lua
+ForeverCities.lua
+ForeverZones.lua
+ForeverDungeons.lua
+ForeverRaids.lua
+ForeverRaces.lua
+ForeverFactions.lua
+ForeverNightTales.lua
 Library.lua
 Network.lua
 Books.lua

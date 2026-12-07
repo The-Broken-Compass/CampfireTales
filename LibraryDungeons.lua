@@ -7,16 +7,6 @@ add("Dungeons","ragefire","Ragefire Chasm","Orgrimmar","Classic dungeon",false,
     "The Chasm's Hottest Stew",[=[A cook believed Ragefire's heat would save fuel and carried an enormous pot to the entrance. The stew smelled wonderful until the handle became too hot to lift. His companions awarded him the title of Master of Unreachable Supper.]=],
     "A Bundle of Scorched Rope",[=[A porter reportedly acquired a bundle of rope marked by soot and unusual knots. A miner or engineer might inspect it and speculate about its use beneath Orgrimmar.]=])
 
-add("Dungeons","hall-of-thanes","Hall of Thanes","Ironforge","Forever dungeon",false,
-    "The Thane Who Turned His Head",[=[A tomb attendant once dreamed that an old monarch's statue watched him sweep the hall. In the dream he bowed, and the statue bowed back. When he woke, his broom lay carefully beside the tomb, and a stone hand that had always rested upon the king's knee had moved.]=],
-    "A Toast to the Stone Kings",[=[A dwarf practiced an elaborate toast for his ancestors, only to discover the acoustics made every pause sound like an interruption. He shortened it to "To the kings!" A companion raised a mug and said the ancestors had finally approved of his restraint.]=],
-    "The Unfinished Memorial Rubbing",[=[An antiquarian claims a charcoal rubbing from an old commemorative plaque has an incomplete line. A historian could help interpret the missing portion using known dwarven traditions.]=])
-
-add("Dungeons","ruins-lordaeron","Ruins of Lordaeron","Tirisfal Glades","Forever dungeon",false,
-    "The Empty Royal Procession",[=[A salvager saw a ghostly procession cross an abandoned court above the Undercity. The first figures carried banners; the final one held an empty cradle. The procession stopped when he stepped into its path. From a dozen empty mouths came the same question: "Where is our home?"]=],
-    "The King of Lost Umbrellas",[=[A scavenger discovered a ruined coat stand and pronounced it a royal artifact. He displayed it proudly until a companion hung a wet cloak on it. After careful examination, they concluded the kingdom had possessed remarkably sensible furniture.]=],
-    "The Bent Household Seal",[=[A Forsaken salvager reports finding a battered wax stamp among old belongings. A former resident or historian might identify its family design. The salvager would rather return it than sell it.]=])
-
 add("Dungeons","deadmines","The Deadmines","Westfall","Classic dungeon",false,
     "The Knock from the Mine",[=[An escaped miner told of hearing someone knock from the other side of a timber support. He answered with three taps. The knocking followed as he climbed toward daylight, then stopped. Back at his lodging, a loose board beneath his bed answered with three slow taps.]=],
     "The Pirate's Very Fine Hat",[=[A would-be pirate practiced his threatening speech until his feathered hat snagged on a low beam. His crew had to lift him down while trying not to laugh. He blamed the terrible design of land-based ships.]=],
@@ -52,16 +42,6 @@ add("Dungeons","gnomeregan","Gnomeregan","Dun Morogh","Classic dungeon",false,
     "The Automatic Sock Sorter",[=[A refugee proudly exhibited a sorting machine salvaged from a workshop. It paired every sock with a teaspoon and rejected all gloves as suspicious. He announced a new career in experimental cutlery storage.]=],
     "A Box of Mixed Components",[=[A gnome is said to have purchased unrelated mechanical parts from a traveling salvager. She seeks other engineers to identify useful pieces or reconstruct a lost family invention as a project.]=])
 
-add("Dungeons","excavation","Excavation Site: Wetlands","Wetlands","Forever dungeon",false,
-    "The Stone Eye in the Mist",[=[A surveyor sketched a stone eye half buried in the mist. In each new sketch the eye had rotated toward him, though the carving itself seemed unchanged. His final page contained a drawing of his back, made from a viewpoint inside the ruin.]=],
-    "The Archaeologist's Lunch Artifact",[=[An explorer labeled a perfectly ordinary lunch tin as an artifact after leaving it beside the dig equipment. Three colleagues wrote competing theories about its ancient purpose. Its owner ended the discussion by opening it and eating the sandwiches.]=],
-    "A Disputed Set of Rubbings",[=[An antiquarian reportedly has fragmented sketches of geometric markings attributed to the Wetlands excavation. A scholar could compare styles and explain the difference between an illustration and a verified discovery.]=])
-
-add("Dungeons","dalaran","City of Dalaran","Alterac Mountains","Forever dungeon",false,
-    "The Spell in the Closed Book",[=[A bookbinder near Dalaran heard a page turn inside a closed manuscript. Every morning the book described a different room, ending with the room where she slept. On the last page she found a neat illustration of hands reaching from the book's spine.]=],
-    "The Polymorphed Hat Stand",[=[An apprentice boasted he could enchant household furnishings. The hat stand acquired a strong desire to wear hats, the shoes tried to hide, and his mentor asked whether he could enchant them to pay rent instead.]=],
-    "A Misaddressed Arcane Parcel",[=[A courier says a parcel meant for a Dalaran scholar bears two conflicting addresses. A mage or scribe might identify the label's conventions and help design a harmless research correspondence.]=])
-
 add("Dungeons","scarlet-graveyard","Scarlet Monastery: Graveyard","Tirisfal Glades","Classic dungeon wing",false,
     "The Grave That Answered",[=[A gravedigger heard someone pray from beneath a particular tombstone. He recited the next line and the voice stopped. As he returned toward the gate, every grave he passed whispered the prayer in his voice, one word at a time.]=],
     "The Graveyard's Strictest Gardener",[=[A graveyard gardener objected to a visitor leaving muddy boots beside a freshly swept stone. He lectured the boots for several minutes before discovering the visitor had quietly left. The boots received the sternest warning of their lives.]=],
@@ -92,16 +72,6 @@ add("Dungeons","uldaman","Uldaman","Badlands","Classic dungeon",false,
     "The Most Ancient Lunchbox",[=[An archaeologist presented a tarnished metal box to a gathering of experts. They argued whether it had ritual significance until a dwarf recognized his grandfather's initials and asked for his lunchbox back.]=],
     "A Scale Drawing of Old Stonework",[=[A scholar is reportedly collecting sketches attributed to old Badlands excavations. Another explorer might discuss geometry, masonry and provenance.]=])
 
-add("Dungeons","drowned-city","The Drowned City","Stranglethorn Vale","Forever dungeon",false,
-    "The Bell Below the Waves",[=[A sailor heard a bell from beneath deep water, though the surrounding ships were silent. When the storm passed, he found an ancient-looking coin on the deck, still dripping. At night the coin rang softly whenever he brought it near a sleeping crewmate.]=],
-    "The Pirate's Dry Treasure",[=[A pirate insisted that a glorious treasure chest recovered from a storm would make him rich. Inside was a bundle of soaking-wet socks. He sold the socks as genuine drowned treasure and earned just enough to buy a different chest.]=],
-    "A Sketch of a Sunken Street",[=[A deckhand claims a traveler attempted to draw the outline of a risen ruin from the coast. Sailors and troll lore enthusiasts might compare the sketch; nobody can establish that it is an accurate map of the city.]=])
-
-add("Dungeons","kroldok","Krol'dok Stronghold","Riverglades","Forever dungeon",false,
-    "The Chant beyond the Palisade",[=[An escaped captive once spoke of a chant from behind a stronghold wall that changed language every time a listener blinked. When he stopped his ears, he heard the chant inside his chest instead. He swore never to repeat the final syllable, even in a dream.]=],
-    "The Ogre's Kitchen Inventory",[=[A merchant prepared an exact list of kitchen goods for an ogre's steward. The steward counted the inventory as one pot, two pots, more pots, and supper. The merchant accepted supper and quietly rewrote his invoice.]=],
-    "A Traveler's Rough Charcoal Map",[=[A caravan hand says a crumpled sketch of paths near the stronghold has been circulating among merchants. A knowledgeable guide might compare its landmarks and organize a rescue discussion.]=])
-
 add("Dungeons","zulfarrak","Zul'Farrak","Tanaris","Classic dungeon",false,
     "The Steps That Never End",[=[A traveler dreamed he climbed a sunlit stair, counting each step. At the top he found another stair descending into dark water. He woke beneath the stars with dusty footprints across his blanket, climbing from his feet toward his face.]=],
     "The Sand Troll's Sun Hat",[=[A peddler made an enormous hat to impress desert customers. A gust lifted it straight over his eyes, and he walked into his own camel-sized pack. He claimed it was an excellent demonstration of sun protection.]=],
@@ -121,11 +91,6 @@ add("Dungeons","blackrock-depths","Blackrock Depths","Blackrock Mountain","Class
     "The Furnace that Called a Name",[=[A worker told of a forge bellows that sighed the names of people long dead. When he fed the furnace a final piece of coal, it spoke the name of his living brother. He quit before sunrise and never heard whether the furnace had made a threat or a warning.]=],
     "The Tavern's Indestructible Mug",[=[A traveler claimed he had purchased a mug made to withstand the heat of Blackrock. He dropped it once, and the handle broke off. He praised the mug for simplifying the problem of drinking too slowly.]=],
     "An Odd Forge Receipt",[=[A merchant reportedly obtained a half-burned receipt for ironwork, signed with an unreadable mark. A smith may recognize the accounting shorthand and tell a story about how craftsmen keep track of exchanges.]=])
-
-add("Dungeons","alcaz","Alcaz Prison","Dustwallow Marsh","Forever dungeon",false,
-    "The Cell with Two Shadows",[=[A fisherman claimed that he once saw a prison window flash with two shadows though only one figure stood there. Both silhouettes turned toward the sea. For the next week, the fisherman saw an extra shadow whenever he passed a barred window.]=],
-    "The Guard's Very Fine Soup",[=[A former guard tried to improve prison soup by writing an impressive menu. His companions applauded the descriptions and left the soup untouched. He learned that seasoning works better when added to the pot.]=],
-    "A Disputed Shipping Tag",[=[A boatman says a torn shipping tag was recovered from an island-bound crate. People disagree about its cargo. A courier or investigator could debate possible routes and motives.]=])
 
 add("Dungeons","lower-blackrock-spire","Lower Blackrock Spire","Blackrock Mountain","Classic dungeon",false,
     "The Chain That Swung Alone",[=[A climber heard a heavy chain swing in a ruined passage. Each swing struck the stone without any visible hand moving it. He watched until the sound changed into the measured clang of approaching armor. He fled before the chain stopped.]=],
@@ -157,18 +122,8 @@ add("Dungeons","stratholme","Stratholme","Eastern Plaguelands","Classic dungeon"
     "The Toast That Would Not Toast",[=[A nervous adventurer insisted that breakfast should be eaten before any grim expedition. He burned both slices of bread and declared the meal sufficiently prepared for the journey. His companions bought fresh bread and let him keep the ashes.]=],
     "A Family Name on a Damaged Sign",[=[A salvager reports finding a tiny piece of a shop sign bearing three readable letters. A survivor or historian might help trace the name. The salvager hopes to preserve a little memory of a city that lost much.]=])
 
-add("Dungeons","blackmaw","Blackmaw Hold","Azshara","Forever dungeon",false,
-    "The Grove that Learned to Knock",[=[A traveler in a tale of the furbolg city rested beside a root. A knocking sound rose from it and moved into the wall, imitating the rhythm of her heartbeat. She sang a quiet song to steady herself. The knocking began to sing too.]=],
-    "The Great Furbolg Honey Debate",[=[Two visitors disagreed over whether honey belonged in a stew. Their host put honey in one bowl, none in another, and ate both while the visitors argued. They praised the host's diplomacy and went without supper.]=],
-    "An Unfamiliar Carved Paw Print",[=[A trader claims a wooden carving attributed to the region bears a complicated paw motif. A scholar or woodworker might compare patterns and ask respectful questions.]=])
-
 add("Dungeons","scholomance","Scholomance","Western Plaguelands","Classic dungeon",false,
     "The Attendance Sheet",[=[An unfortunate pupil found an attendance sheet with names written in ink that never dried. Every time the bell rang, another name vanished. He turned the page and saw his own signature already at the bottom, marked Present.]=],
     "The Failed Skeleton Lecture",[=[A pompous necromancer lectured a skeleton on discipline. The skeleton fell apart halfway through. His assistant suggested that the student had merely demonstrated the importance of structural support.]=],
     "A Smudged Bookplate",[=[A bookseller claims an old bookplate bears the name of an academy with an unpleasant reputation. A historian or priest might recognize the design. The bookseller is unsure whether the volume truly belonged to the school.]=])
-
-add("Dungeons","shapers-terrace","Shaper's Terrace","Un'Goro Crater","Forever dungeon",false,
-    "The Crystal with a Second Sky",[=[A researcher held a crystal up to the sun and saw a different sky within it. A tiny figure in the reflection looked upward and raised its hand. When she lowered the crystal, an unfamiliar shadow remained beside her own.]=],
-    "The Titan-Sized Measuring Tape",[=[An explorer proudly packed the longest measuring tape he could afford. It proved too short for the structure he wanted to measure and too long for his pack. He concluded the ancient builders had deliberately failed to accommodate modern luggage.]=],
-    "A Weathered Geometric Sketch",[=[A traveler claims to possess a sketch of a complex shape copied near the Terrace. Engineers, mages and explorers could compare theories.]=])
 
