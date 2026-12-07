@@ -122,11 +122,6 @@ add("Zones","redridge","Redridge Mountains","Redridge Mountains","Eastern Kingdo
     "The Pike with a Personal Grudge",[=[An angler insisted the lake's fish knew him by name and refused his bait on purpose. His friend offered to disguise him in a different hat. He wore it, caught nothing, and complained that the fish had excellent recognition skills.]=],
     "A Broken Oar and a Favor",[=[A Lakeshire traveler reportedly needs someone skilled with wood to repair a damaged oar before a journey. A carpenter might trade work for news of roads and local families.]=])
 
-add("Zones","riverglades","Riverglades","Riverglades","Eastern Kingdoms",false,
-    "The Ferryman's Empty Fare",[=[A ferryman counted his passengers before pushing away from the riverbank. Halfway across, a voice behind him asked for the return fare. He counted again and found the same number of people, but one extra wet footprint on every plank. At the next landing, a copper coin lay on the seat.]=],
-    "The Goblin's Waterproof Contract",[=[A trader promised his contract would survive any river crossing. A gust took it into the water, where the ink promptly washed away. He announced he had invented a document with an excellent memory for confidentiality. No customer bought a second one.]=],
-    "A River Cargo in Dispute",[=[Merchants supposedly disagree about which landing received a small shipment of lamp oil. A courier, boatman or neutral negotiator could help compare waybills and piece together the route.]=])
-
 add("Zones","ruins-gilneas","Ruins of Gilneas","Ruins of Gilneas","Eastern Kingdoms",false,
     "The Windows behind the Wall",[=[A traveler near a ruined Gilnean road heard shutters closing, one after another. In the dusk he saw warm lights in windows that had no walls beneath them. He stopped at the sound of a child calling from a room that had burned long ago, then chose not to answer.]=],
     "The Terrier and the Nobleman",[=[A visitor claimed to own a pedigree dog of extraordinary dignity. The terrier stole his glove, buried it, and demanded a treat to reveal the grave. The nobleman finally admitted that the dog was the better negotiator.]=],
@@ -207,11 +202,6 @@ add("Zones","winterspring","Winterspring","Winterspring","Kalimdor",false,
     "The Goblin's Portable Summer",[=[A goblin sold a small box described as portable summer. Inside was a candle and a very enthusiastic label. The buyer lit it, warmed a single finger, and demanded the other nine-tenths of summer. The goblin offered a second box at wholesale price.]=],
     "An Unfamiliar Trail Bell",[=[A guide says a small bell with a faded ribbon appeared near a snowy track. It might be from a mount or a traveler's pack. Someone familiar with winter expeditions could suggest a safe way to trace its owner.]=])
 
-add("Zones","shen-dralas","Shen'dralas","Shen'dralas","Kalimdor",false,
-    "The Hall of the Unfinished Verse",[=[A traveler heard an exquisite song from an abandoned stone arch. Each time the singer reached the final note, the walls seemed to bow inward. She sang the note herself. From the dark beyond came an audience applauding with far too many hands.]=],
-    "The Elven Scholar's Very Long Introduction",[=[An enthusiastic historian prepared a speech about an ancient carving. His companions ate supper, made tea, and packed their bedrolls before he reached the second sentence. He shortened the lecture considerably when they offered him a pastry for every ten words omitted.]=],
-    "A Weathered Herbal Etching",[=[A traveler claims to have copied a worn design while passing through the region. It resembles interwoven leaves or script. A scholar, artisan or druid could offer interpretations.]=])
-
 add("Zones","silithus","Silithus","Silithus","Kalimdor",false,
     "The Sand That Whispered",[=[A scout heard thin voices rising from a dune at night, each repeating a different word from his last conversation. He moved camp twice. The voices followed, until one spoke a sentence he had not yet said. He rode until morning, resisting the urge to finish it.]=],
     "The Sand-Free Supper",[=[A cook promised his traveling companions food entirely free of sand. He served the stew inside a sealed pot, which they were unable to eat. He won the wager and lost his place as cook, a result he considered commercially favorable.]=],
@@ -221,11 +211,6 @@ add("Zones","stonetalon","Stonetalon Mountains","Stonetalon Mountains","Kalimdor
     "The Broken Windlass",[=[A traveler heard a rope squeak high in the hills, turning steadily on a deserted windlass. He looked over the edge and saw an empty bucket slowly rising. It held a note written in his own hand: "Do not lower it again." He left it hanging.]=],
     "The Logging Contest",[=[Two lumber workers competed to split the neatest stack of kindling. A hunter arrived with an already fallen branch, snapped it in half and won by volume. They accused him of using an unfairly cooperative tree.]=],
     "A Trail's Old Carpenter Mark",[=[A worker says an unfamiliar carpenter's mark was carved into a discarded beam. Someone experienced in timber work might recognize the symbol and tell stories of old mountain paths.]=])
-
-add("Zones","zephras","Zephras Isle","Zephras Isle","Skyborne / both factions",false,
-    "The Window That Opened into Silence",[=[An old Skyborne caretaker kept a window open long after the winds that once visited it fell silent. One evening it swung inward by itself. A voice from below asked her to finish an ancient greeting. She closed the window, but the voice continued from the tiny crystal resting on the sill.]=],
-    "The Arcane Teapot",[=[A High Order student enchanted a teapot to pour without being lifted. It dutifully poured every drop into the nearest empty boot. A Windshaper friend offered to teach it better manners. They ultimately agreed that an ordinary kettle was an excellent invention.]=],
-    "A Carrier's Little Wind Bell",[=[A former resident of Zephras hears that travelers are trading old household bells from the island. A Skyborne artisan might recognize one family's style, or use the search to meet other displaced kin. Its sound is not proof that an elemental spirit remains.]=])
 
 add("Zones","alterac-valley","Alterac Valley","Alterac Valley","Battleground region",false,
     "The Lantern under the Avalanche",[=[A patroller warned of a small light flickering beneath a drift, as if someone were still holding a lantern. He dug until he uncovered only a piece of colored glass. On the walk home he saw the light again, moving steadily along the empty ridge.]=],
@@ -241,9 +226,4 @@ add("Zones","warsong-gulch","Warsong Gulch","Ashenvale / The Barrens","Battlegro
     "The Flag in the Empty Clearing",[=[A scout saw a flag hanging from a branch, though its cloth never moved in the wind. Beneath it stood a figure holding an empty scabbard. The scout heard a whispered question about the road home and left the clearing undisturbed.]=],
     "The Most Inventive Flag Bearer",[=[A training team disguised a practice flag as a broom. The caretaker used it to sweep the porch. The team discovered that nobody had considered the tactical ambitions of the caretaker.]=],
     "A Scout's Worn Ribbon",[=[A rider says a ribbon marked with an unfamiliar pattern turned up among a bundle of old travel gear. A fellow scout may know who once used it as a personal token.]=])
-
-add("Zones","darkspear-islands","Darkspear Islands","Darkspear Islands","Forever battleground region",false,
-    "The Boat that Left No Wake",[=[A sailor saw an empty canoe glide between the islands against the tide. It left no wake, yet he heard a paddle strike the water. At dawn a dry paddle lay crosswise on his own boat, engraved with a name worn almost smooth.]=],
-    "The Signal for Extra Supper",[=[A scout accidentally waved the wrong flag while testing maritime signals. Three companions arrived carrying supper instead of equipment. The scout insisted the signal had been a perfectly successful request for reinforcements of a different sort.]=],
-    "A Sailor's Knotted Cord",[=[A traveler on the coast says an old knotted cord has three patterns that look like little waves. A sailor might explain whether it was practical navigation, decoration, or a reminder of home.]=])
 

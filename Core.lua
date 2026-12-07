@@ -1,5 +1,9 @@
-local _, CT = ...
-CT.version = "0.2.5"
+local addonName, CT = ...
+-- The packager replaces @project-version@ with the release tag.
+CT.version = "@project-version@"
+CT.ICON_TEXTURE = "Interface\\AddOns\\CampfireTales\\Media\\CampfireIcon.tga"
+-- Each edition's TOC names it in ## X-Edition: Retail or Forever.
+CT.edition = (C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)(addonName, "X-Edition") or "Forever"
 CT.MAX_BODY = 12000
 CT.MAX_ENTRIES = 500
 CT.MAX_INBOX = 60
@@ -10,7 +14,7 @@ function CT.safe(v)
     return not (issecretvalue and issecretvalue(v))
 end
 function CT.trim(v)
-    if type(v) ~= "string" then return "" end
+    if not CT.safe(v) or type(v) ~= "string" then return "" end
     return (v:gsub("^%s+",""):gsub("%s+$",""))
 end
 function CT.clean(v, max)
@@ -22,15 +26,33 @@ function CT.clean(v, max)
     return v:sub(1,max)
 end
 function CT.plain(v)
-    return (v or ""):gsub("|","||")
+    if not CT.safe(v) or type(v)~="string" then return "" end
+    return v:gsub("|","||")
 end
+-- Retail can withhold values or restrict APIs in specific contexts.
+-- Treat unavailable data as unknown; never try to unwrap secret values.
+function CT.publicCall(fn,...)
+    if type(fn)~="function" then return nil end
+    local ok,a,b=pcall(fn,...)
+    if ok and CT.safe(a) and CT.safe(b) then return a,b end
+end
+function CT.grouped() return CT.publicCall(IsInGroup)==true end
+function CT.raided() return CT.publicCall(IsInRaid)==true end
+function CT.guilded() return CT.publicCall(IsInGuild)==true end
+local knownSelf
 function CT.name()
-    local n,r = UnitFullName("player")
-    if not r or r=="" then r=GetNormalizedRealmName and GetNormalizedRealmName() end
-    return (n or "Unknown") .. ((r and r ~= "") and "-"..r or "")
+    local n,r=CT.publicCall(UnitFullName,"player")
+    if type(n)=="string" and n~="" then
+        if type(r)~="string" or r=="" then r=CT.publicCall(GetNormalizedRealmName) end
+        knownSelf=n..(type(r)=="string" and r~="" and "-"..r or "")
+    end
+    return knownSelf or "Unknown"
 end
 function CT.now() return time() end
-function CT.zone() return (GetZoneText and GetZoneText()) or "" end
+function CT.zone()
+    local z=CT.publicCall(GetZoneText)
+    return type(z)=="string" and z or ""
+end
 function CT.print(msg)
     DEFAULT_CHAT_FRAME:AddMessage("|cffdfaa68Campfire Tales:|r "..CT.plain(msg))
 end
@@ -42,8 +64,11 @@ function CT.init()
     local d = CampfireTalesDB
     if type(d.entries) ~= "table" then d.entries = {} end
     if type(d.inbox) ~= "table" then d.inbox = {} end
+    if type(d.books) ~= "table" then d.books = {} end
+    d.bookSerial = tonumber(d.bookSerial) or 0
     if type(d.settings) ~= "table" then d.settings = {} end
     if d.settings.receive == nil then d.settings.receive = true end
+    if d.settings.collectBooks == nil then d.settings.collectBooks = true end
     if d.settings.trp3 == nil then d.settings.trp3 = true end
     if d.settings.rpWarnings == nil then d.settings.rpWarnings = true end
     if d.settings.rpSuppressOOC == nil then d.settings.rpSuppressOOC = false end
@@ -53,6 +78,7 @@ function CT.init()
     if CT.normalizePermission then
         for _,list in ipairs({d.entries,d.inbox}) do for _,e in ipairs(list) do CT.normalizePermission(e) end end
     end
+    if CT.RefreshMinimap then CT.RefreshMinimap() end
 end
 function CT.entry(raw)
     if type(raw) ~= "table" then return nil,"Invalid entry." end
@@ -203,21 +229,24 @@ function CT.split(body, limit)
     return chunks
 end
 function CT.locked()
-    return C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown()
+    -- Fail closed if the Retail restriction predicate is unavailable.
+    local state=CT.publicCall(C_ChatInfo and C_ChatInfo.InChatMessagingLockdown)
+    return state~=false
 end
 function CT.tell(text,channel)
     if CT.locked() then return false,"Chat is restricted right now." end
-    if channel=="PARTY" and not IsInGroup() then return false,"You are not in a party." end
-    if channel=="RAID" and not IsInRaid() then return false,"You are not in a raid." end
-    if channel=="GUILD" and not IsInGuild() then return false,"You are not in a guild." end
-    if not text or text=="" then return false,"No text to tell." end
+    if channel=="PARTY" and not CT.grouped() then return false,"You are not in a party." end
+    if channel=="RAID" and not CT.raided() then return false,"You are not in a raid." end
+    if channel=="GUILD" and not CT.guilded() then return false,"You are not in a guild." end
+    if not CT.safe(text) or type(text)~="string" or text=="" then return false,"No text to tell." end
     local fn=(C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
     if not fn then return false,"Chat API unavailable." end
     local ok,result=pcall(fn,CT.plain(text),channel)
-    if not ok or result==false or (type(result)=="number" and result~=0) then return false,"Chat could not be sent." end
+    if not ok or not CT.safe(result) or result==false or (type(result)=="number" and result~=0) then return false,"Chat could not be sent." end
     return true
 end
 function CT.startCapture(speaker,channel,session,permission)
+    if CT.locked() then return false,"Chat is restricted right now. Start listening outside the restricted context." end
     if CT.capture then return false,"You are already listening to a storyteller." end
     if CT.db.captureDraft then return false,"Review or discard your previous capture first." end
     speaker=CT.trim(speaker)
@@ -227,7 +256,7 @@ function CT.startCapture(speaker,channel,session,permission)
 end
 function CT.onChat(event,msg,sender)
     local c=CT.capture
-    if not c or not CT.safe(msg) or not CT.safe(sender) or type(msg)~="string" or type(sender)~="string" then return end
+    if not c or CT.locked() or not CT.safe(event) or type(event)~="string" or not CT.safe(msg) or not CT.safe(sender) or type(msg)~="string" or type(sender)~="string" then return end
     local target=c.speaker:lower()
     local candidate=sender:lower()
     if target~=candidate then

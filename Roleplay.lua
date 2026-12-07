@@ -50,7 +50,7 @@ local function getInfo(name)
         -- Current and older API shapes: either a registered profile directly,
         -- or a registered character's profile ID and a profile lookup.
         local c=call(reg.getUnitIDCharacter,id)
-        if type(c)=="table" then profileID=c.profileID end
+        if type(c)=="table" and CT.safe(c.profileID) then profileID=c.profileID end
         local direct=call(reg.getUnitIDCurrentProfile,id)
         if type(direct)=="table" then data=direct
         elseif type(direct)=="string" then profileID=direct end
@@ -63,7 +63,7 @@ local function getInfo(name)
     local ch=type(player.characteristics)=="table" and player.characteristics or {}
     local state=type(player.character)=="table" and player.character or {}
     local display=plainName(plainName(ch.FN).." "..plainName(ch.LN))
-    local status=state.RP==1 and "IC" or state.RP==2 and "OOC" or nil
+    local status=CT.safe(state.RP) and (state.RP==1 and "IC" or state.RP==2 and "OOC" or nil) or nil
     return {display=display~="" and display or nil,status=status,profileID=type(profileID)=="string" and profileID or nil}
 end
 function CT.rpInfo(name)
@@ -101,10 +101,10 @@ function CT.rpWarning(routes)
     return table.concat(warnings," ")
 end
 function CT.targetPlayer()
-    if not UnitIsPlayer or not UnitIsPlayer("target") then return nil end
-    if UnitIsUnit and UnitIsUnit("target","player") then return nil end
-    local n,r=UnitFullName("target")
-    if not CT.safe(n) or not CT.safe(r) or type(n)~="string" or n=="" then return nil end
+    if CT.locked() or CT.publicCall(UnitIsPlayer,"target")~=true then return nil end
+    if CT.publicCall(UnitIsUnit,"target","player")==true then return nil end
+    local n,r=CT.publicCall(UnitFullName,"target")
+    if type(n)~="string" or n=="" then return nil end
     local name=canon(n..(type(r)=="string" and r~="" and "-"..r or ""))
     if not name or CT.samePlayer(name,CT.name()) then return nil end
     return name,CT.rpInfo(name)

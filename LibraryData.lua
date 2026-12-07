@@ -255,51 +255,10 @@ He retired from cookery and became a very successful writer of restaurant recomm
         {"Rumor","sealed-cabinet","The Cabinet Nobody Claims","mystery, salvage, crossroads",
 [=[A porter says a small locked cabinet was left among a shipment of salvaged furnishings. Several people have claimed it belongs to them, but none could describe what was inside. He would prefer a witness when it is opened, provided the rightful owner cannot be found.]=]},
     }},
-    { key="zephras", name="Zephras Isle", faction="Skyborne / both factions", entries={
-        {"Tale","windless-song","The Song in the Windless Hall","Skyborne, loss, wind",
-[=[Before the silence, an old Skyborne musician sang by an open window, letting the breeze carry her voice over the edge of the island. She believed the returning wind brought the last notes of her song back to her.
 
-Then the familiar winds grew quiet. She waited at the window until her voice became hoarse, but there was no answer.
-
-One evening, a pupil sat beside her and sang the missing notes. Another joined them from the passage. Soon the halls echoed with a song that had once belonged to the open sky.
-
-The musician never pretended that voices could replace the lost spirits. But neither did she turn away from her pupils.
-
-When they left to seek answers of their own, each carried a portion of the song. Wherever they met afterward, they knew how to answer one another.]=]},
-        {"Tale","two-lanterns","Two Lanterns against the Falling Dark","High Order, Windshapers, family",
-[=[Two Skyborne siblings lived above a narrow stair. One studied the arcane arts and had begun shaping a little crystal to light the path. The other had learned songs and rites from those who honored the winds.
-
-When the lamps failed, each insisted that the other's learning had been wasted.
-
-Their neighbor called from below. An elderly traveler was stranded on the stair, unable to see the next step.
-
-The arcanist held the crystal over the railing while the other descended to guide the traveler back. By the time they reached the house, both were too occupied with the rescue to finish their argument.
-
-The siblings eventually took different roads away from home. Each carried a little lamp the other had helped make.
-
-A Skyborne who tells this tale may disagree with its ending. Most agree that the traveler was grateful.]=]},
-        {"Tale","kite-and-scholar","The Scholar and the Stubborn Kite","humor, arcane, ingenuity",
-[=[A young Skyborne scholar decided to demonstrate her understanding of wind with a beautiful kite. She inscribed it with calculations, balanced every weight and made a very impressive speech about the forces that would lift it.
-
-The kite refused to rise.
-
-A child asked if he might try. He shortened a string, moved a little ribbon to the tail, and ran laughing along the path. The kite fluttered upward just far enough to snag upon a branch.
-
-The scholar used a small spell to free it. Together they laughed, rebuilt the damaged tail and tried again.
-
-When her teacher later asked for the results of the experiment, she presented all her calculations, including a final note: "The assistance of the practical-minded must not be underestimated."
-
-The child demanded that his name also appear, preferably in very large letters.]=]},
-        {"Rumor","pylon-sketch","A Sketch of an Old Pylon","Skyborne, arcane, research",
-[=[A former island resident claims to have packed a sketch of an old pylon among their belongings before departing Zephras. A few of the annotations are smudged. They hope to compare it with family notes or another scholar's recollections; nobody has established that the drawing explains the island's troubles.]=]},
-        {"Rumor","whistling-relic","The Trinket That Whistles","wind, artisan, mystery",
-[=[A Skyborne traveler says a little wind chime from home sometimes gives a single note even in a still room. A mage might suspect a lingering enchantment; a Windshaper might suggest another explanation. The owner would welcome a conversation, not a promise that a spirit has returned.]=]},
-        {"Rumor","family-list","Names on a Folded List","displacement, travel, reunion",
-[=[A Skyborne newcomer is reportedly copying a list of acquaintances who left Zephras at different times. Some joined the Alliance, others the Horde, and several entries have only a familiar nickname. They hope other travelers can help identify missing friends without demanding anyone change their loyalties.]=]},
-    }},
 }
 
--- The original seven packs keep their IDs and prose unchanged. New packs
+-- The original six city packs keep their IDs and prose unchanged. New packs
 -- use namespaced keys so subjects with the same name cannot collide.
 function CT.addWorldPack(category,key,name,location,context,cityReputation,scaryTitle,scaryBody,funTitle,funBody,rumorTitle,rumorBody)
     CT.libraryPacks[#CT.libraryPacks+1]={

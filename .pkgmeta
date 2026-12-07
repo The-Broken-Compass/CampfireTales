@@ -1,0 +1,16 @@
+package-as: CampfireTales
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - scripts
+  - docs
+  - .github
+  - README.md
+  - .editorconfig
+  - .gitattributes
+  - .gitignore
+  - .luacheckrc
+  - .pkgmeta
