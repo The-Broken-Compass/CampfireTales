@@ -1,0 +1,25 @@
+## Interface: 16001
+## Title: Campfire Tales
+## Notes: Every fire has a story. Every road carries a rumor.
+## Version: 0.2.5
+## OptionalDeps: totalRP3
+## SavedVariablesPerCharacter: CampfireTalesDB
+## IconTexture: Interface\Icons\Spell_Fire_Campfire
+Core.lua
+Roleplay.lua
+Permissions.lua
+LibraryData.lua
+LibraryCities.lua
+LibraryZones.lua
+LibraryDungeons.lua
+LibraryRaids.lua
+LibraryRaces.lua
+LibraryFactions.lua
+LibraryClasses.lua
+LibraryNightTales.lua
+Library.lua
+Network.lua
+Circles.lua
+Backup.lua
+Editor.lua
+Journal.lua
