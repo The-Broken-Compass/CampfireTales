@@ -95,6 +95,6 @@ py scripts/verify_editions.py --forever-zip PATH --retail-zip PATH
 py scripts/check_package.py
 ```
 
-`verify_editions.py` runs each TOC's library files and confirms the catalogue matches the 0.2.7 release of that edition. `check_package.py` lists what each edition's package would contain.
+`verify_editions.py` runs each TOC's library files and confirms the catalogue matches an upstream release zip of that edition. `check_package.py` lists what each edition's package would contain.
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`, which packages both editions with the BigWigs packager and uploads them to their CurseForge projects. Retail also gets a GitHub release.
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which packages both editions into one zip with the BigWigs packager, uploads it to CurseForge tagged for Retail and Forever, and makes a GitHub release. `-beta.N` tags go up as beta files.

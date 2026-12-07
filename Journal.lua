@@ -296,7 +296,7 @@ local function check(parent,text,x,y)
 end
 local icon=f:CreateTexture(nil,"ARTWORK") icon:SetSize(40,40) icon:SetPoint("TOPLEFT",16,-14) icon:SetTexture(CT.ICON_TEXTURE)
 label(f,"CAMPFIRE TALES",66,-17,"GameFontNormalLarge")
-label(f,(CT.edition=="Retail" and "RETAIL EDITION" or "THE HEARTHSIDE JOURNAL").."   /   v"..CT.version,67,-40,"GameFontHighlightSmall",muted)
+label(f,CT.edition:upper().." EDITION   /   v"..CT.version,67,-40,"GameFontHighlightSmall",muted)
 local close=CreateFrame("Button",nil,f,"UIPanelCloseButton") close:SetPoint("TOPRIGHT",-5,-5)
 local status=label(f,"",18,-614,"GameFontHighlightSmall",muted) status:SetWidth(680)
 local function say(msg) status:SetText(CT.plain(msg or "")) end

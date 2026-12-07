@@ -155,7 +155,7 @@ def main():
         got = catalogue(run_packs(new_files, read_repo))
         print(f"{edition}: {toc}")
         print(f"  data files: {' '.join(new_files)}")
-        print(f"  0.2.7 zip:  {len(want)} entries ({summary(want)})")
+        print(f"  upstream zip:  {len(want)} entries ({summary(want)})")
         print(f"  this tree:  {len(got)} entries ({summary(got)})")
         if compare(edition, got, want):
             print("  OK: identical entries, fields and order")

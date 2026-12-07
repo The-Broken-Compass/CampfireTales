@@ -31,13 +31,17 @@ function CT.decode(s,version)
 end
 function CT.register()
     CT.networkReady=false
-    if C_ChatInfo and type(C_ChatInfo.RegisterAddonMessagePrefix)=="function" then
-        local res=CT.publicCall(C_ChatInfo.RegisterAddonMessagePrefix,PREFIX)
-        CT.networkReady=res==true or res==0 or res==1
-        if C_ChatInfo.IsAddonMessagePrefixRegistered then
-            CT.networkReady=CT.publicCall(C_ChatInfo.IsAddonMessagePrefixRegistered,PREFIX)==true
-        end
+    local register=C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix
+    local verify=C_ChatInfo and C_ChatInfo.IsAddonMessagePrefixRegistered
+    if CT.edition=="Forever" then
+        if CT.safe(register) and register==nil then register=RegisterAddonMessagePrefix end
+        if CT.safe(verify) and verify==nil then verify=IsAddonMessagePrefixRegistered end
     end
+    if not CT.safe(register) or type(register)~="function" then return end
+    local res=CT.publicCall(register,PREFIX)
+    CT.networkReady=res==true or res==0 or res==1
+    if not CT.safe(verify) then CT.networkReady=false
+    elseif verify~=nil then CT.networkReady=CT.publicCall(verify,PREFIX)==true end
 end
 local function nextID()
     nextTransfer=nextTransfer+1
@@ -137,11 +141,17 @@ function CT.routes(groups,names)
     return result
 end
 local function sendPacket(packet,route)
-    if CT.locked() or not C_ChatInfo or type(C_ChatInfo.SendAddonMessage)~="function" then return false,"Messaging restricted" end
-    local ok,res=pcall(C_ChatInfo.SendAddonMessage,PREFIX,packet,route.channel,route.target)
+    if CT.locked() then return false,"Messaging restricted" end
+    local fn=C_ChatInfo and C_ChatInfo.SendAddonMessage
+    if CT.edition=="Forever" and CT.safe(fn) and fn==nil then fn=SendAddonMessage end
+    if not CT.safe(fn) or type(fn)~="function" then return false,"Messaging API unavailable" end
+    local ok,res=pcall(fn,PREFIX,packet,route.channel,route.target)
     if not ok or not CT.safe(res) then return false,"Messaging API refused the packet" end
-    if res==0 or res==true or res==nil then return true end
-    return false,res
+    -- Retail must report success explicitly. Older Forever APIs can return
+    -- no result on a successful send. A refusal is never treated as success.
+    if res==0 or res==true or (res==nil and CT.edition=="Forever") then return true end
+    if type(res)=="number" then return false,res end
+    return false,"Messaging API did not confirm delivery to the server"
 end
 local function describe(route)
     return route.channel=="WHISPER" and route.target or route.channel
@@ -329,7 +339,7 @@ function CT.tick()
 end
 function CT.receive(prefix,msg,channel,sender)
     if not CT.db or CT.locked() then return end
-    if not CT.safe(prefix) or not CT.safe(channel) or prefix~=PREFIX or not CT.safe(msg) or not CT.safe(sender) or type(msg)~="string" or type(sender)~="string" then return end
+    if not CT.safe(prefix) or not CT.safe(channel) or type(prefix)~="string" or type(channel)~="string" or prefix~=PREFIX or not CT.safe(msg) or not CT.safe(sender) or type(msg)~="string" or type(sender)~="string" then return end
     if #msg>255 or (sender==CT.name() or sender==CT.name():match("^[^-]+")) then return end
     if channel~="WHISPER" and channel~="PARTY" and channel~="GUILD" and channel~="RAID" then return end
     -- Legacy circle invitations are deliberately ignored; no response or session.

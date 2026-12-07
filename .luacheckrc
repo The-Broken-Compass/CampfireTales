@@ -16,6 +16,7 @@ globals = {
 -- WoW API and other add-ons the add-on reads. Gathered from the source;
 -- add new names here when the code starts using them.
 read_globals = {
+    "RegisterAddonMessagePrefix", "IsAddonMessagePrefixRegistered", "SendAddonMessage",
     "C_AddOns",
     "C_ChatInfo",
     "CreateFrame",
