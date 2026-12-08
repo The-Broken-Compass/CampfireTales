@@ -20,7 +20,7 @@ Campfire Tales is a roleplaying journal and player-to-player rumour network for 
 
 ## Editions
 
-Campfire Tales is built for two clients from the same code and ships as one download on [CurseForge](https://www.curseforge.com/projects/1856653). Install it into either client and it loads the right edition.
+Campfire Tales is built for two clients from the same code and ships as one download on [CurseForge](https://www.curseforge.com/projects/1856950). Install it into either client and it loads the right edition.
 
 | Edition | Client | Interface | World Library |
 | --- | --- | --- | --- |

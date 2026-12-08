@@ -1,6 +1,6 @@
 local addonName, CT = ...
--- The packager replaces @project-version@ with the release tag.
-CT.version = "@project-version@"
+-- The packager replaces @project-version@ with the release tag; the header adds its own "v".
+CT.version = ("@project-version@"):gsub("^v", "")
 CT.ICON_TEXTURE = "Interface\\AddOns\\CampfireTales\\Media\\CampfireIcon.tga"
 -- Each edition's TOC names it in ## X-Edition: Retail or Forever.
 CT.edition = (C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)(addonName, "X-Edition") or "Forever"
