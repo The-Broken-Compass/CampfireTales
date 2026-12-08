@@ -6,7 +6,7 @@
 ## SavedVariablesPerCharacter: CampfireTalesDB
 ## IconTexture: Interface\AddOns\CampfireTales\Media\CampfireIcon.tga
 ## X-Edition: Forever
-## X-Curse-Project-ID: 1856653
+## X-Curse-Project-ID: 1856950
 
 Core.lua
 Roleplay.lua
