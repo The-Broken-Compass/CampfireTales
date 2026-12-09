@@ -1,5 +1,5 @@
 ## Interface: 120107
-## Title: Campfire Tales (Retail)
+## Title: Campfire Tales
 ## Notes: Every fire has a story. Every road carries a rumor.
 ## Version: @project-version@
 ## OptionalDeps: totalRP3
