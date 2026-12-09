@@ -11,6 +11,8 @@
 Core.lua
 Roleplay.lua
 Permissions.lua
+QuestBridge.lua
+HorizonBridge.lua
 LibraryData.lua
 LibraryCities.lua
 LibraryZones.lua

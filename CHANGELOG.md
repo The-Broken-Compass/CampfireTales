@@ -2,6 +2,19 @@
 
 Campfire Tales ships as two editions from one source tree: Forever (WoW: Forever) and Retail. Up to 0.2.7 they were built separately; Retail versions carried a `-retail.N` suffix.
 
+## 0.2.13 (beta)
+
+Upstream released 0.2.9 to 0.2.13 as paired Forever and Retail builds. This port brings all of them into the one package.
+
+- **Quest hooks (with The Wayward Quill 0.11.1 or later).** Mark a saved Public, Retelling or Anonymous entry as a Quest hook, filter the journal to hooks, and click Create quest to start a quest draft in Quill. Related quests lists the designs made from an entry. Quill can send a public recap of a finished quest back as a new Private draft for you to review and save.
+- **Quiet Horizon (0.5.1 or later).** Click Horizon or type `/cft horizon` on a permitted entry to open its linked illustrations. Only the title, kind and credit go across; story text and private notes stay in Campfire Tales, and the permission is checked again every time.
+- Personal, Confidential, Private and unaccepted entries can't be adapted, even when marked as hooks. Anonymous sources keep Anonymous credit.
+- Hook marks and the link history live in saved variables only. They are not in text backups or shared packages.
+- Text editor (0.2.9, 0.2.10): drag to select forwards or backwards in the Words, Private Notes and backup fields, with copy, cut, paste, auto-scroll, Shift-click and double-click. Read-only text stays read-only.
+- `/cft status` reports the last editor mouse action and the selected byte count, never the text itself.
+- New files `QuestBridge.lua` and `HorizonBridge.lua`, loaded by both TOCs. Both starter libraries are unchanged: 589 entries on Forever, 1,163 on Retail.
+- Upstream QA notes are in `docs/qa/`.
+
 ## 0.2.8 (beta)
 
 Upstream released this as 0.2.8-forever.1 and 0.2.8-retail.1, a paired feature-parity release. The two are now one package.

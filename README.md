@@ -17,6 +17,8 @@ Campfire Tales is a roleplaying journal and player-to-player rumour network for 
 - **Backups.** Copy-and-paste text backups that leave out private and confidential material.
 - **Total RP 3.** Optional: shows RP names and IC/OOC status, can warn before contacting an OOC player and can hold new invitations while you are OOC.
 - **Minimap button.** Left-click for the journal, right-click for the World Library, drag to move.
+- **Quest hooks.** With The Wayward Quill installed, turn a permitted tale into a quest draft and bring a public recap of the quest back as a new tale.
+- **Quiet Horizon.** With Quiet Horizon installed, open the illustrations linked to a permitted tale.
 
 ## Editions
 
@@ -53,6 +55,7 @@ Install each edition in its own client folder. The two installations are separat
 - `/cft backup` opens Backup / Restore.
 - `/cft target` opens the Target / RP panel for your current target.
 - `/cft minimap show`, `hide` and `reset` control the minimap button.
+- `/cft horizon` opens the selected entry in Quiet Horizon.
 
 The [user guide](docs/guide.md) walks through every feature with examples, including a three-player quick start. Changes are listed in the [changelog](CHANGELOG.md).
 
@@ -81,6 +84,7 @@ Both editions build from this repository. The TOC files decide what each client 
 | `Core.lua` | Data model, storage, capture, narration and API guards |
 | `Roleplay.lua` | Optional Total RP 3 bridge and targeted requests |
 | `Permissions.lua` | Sharing permission rules |
+| `QuestBridge.lua`, `HorizonBridge.lua` | Optional links to The Wayward Quill and Quiet Horizon |
 | `Library*.lua` | World Library content shared by both editions |
 | `Retail*.lua`, `Forever*.lua` | Edition-only library content |
 | `Library.lua` | Library index, search, filters and Learn |

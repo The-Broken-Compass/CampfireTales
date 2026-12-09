@@ -5,6 +5,7 @@ exclude_files = { ".release/", "scripts/" }
 
 -- Globals the add-on writes.
 globals = {
+    "BrokenCompassCampfireBridge",
     "CampfireTalesDB",
     "SLASH_CAMPFIRETALES1",
     "SLASH_CAMPFIRETALES2",
@@ -16,6 +17,7 @@ globals = {
 -- WoW API and other add-ons the add-on reads. Gathered from the source;
 -- add new names here when the code starts using them.
 read_globals = {
+    "BrokenCompassQuillBridge",
     "RegisterAddonMessagePrefix", "IsAddonMessagePrefixRegistered", "SendAddonMessage",
     "C_AddOns",
     "C_ChatInfo",

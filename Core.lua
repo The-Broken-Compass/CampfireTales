@@ -154,6 +154,7 @@ function CT.save(raw)
                 end
             end
         end
+        if CT.moveQuestMeta then CT.moveQuestMeta(old,e) end
         CT.db.entries[i]=e
     end
     return e
@@ -207,6 +208,7 @@ function CT.remove(id,list)
             if count>=300 then recentOffers={} end
             recentOffers[id]=CT.now()
         end
+        if list==CT.db.entries and CT.removeQuestMeta then CT.removeQuestMeta(id) end
         table.remove(list,i)
     end
 end

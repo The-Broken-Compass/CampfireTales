@@ -399,6 +399,26 @@ Retail, official Blizzard pages:
 - https://worldofwarcraft.blizzard.com/en-us/news/24307306/midnight-s-12-1-5-content-update-is-now-live
 - https://worldofwarcraft.blizzard.com/en-gb/news/24315749
 
+## The Wayward Quill and Quiet Horizon
+
+Both are optional. Campfire Tales works alone, and so do they.
+
+### Turn a rumour into a quest
+
+You need The Wayward Quill 0.11.1 or later in the same client.
+
+1. In `/cft`, write a rumour called "The Missing Compass": "A traveller heard a compass chime near the crossroads at dusk." Set it to Public and save.
+2. Click **Quest hook** to mark it as an idea for later. **Quest hooks** above the list shows only marked entries; click it again to show everything.
+3. With the rumour selected, click **Create quest**. Quill opens with the source and three suggested objectives. Edit them and save the draft.
+4. Back in Campfire Tales, **Related quests** lists every design made from the rumour, including ones since deleted.
+5. When your group reaches an ending in Quill, **Write public recap** lets you retell it in character. In Campfire Tales, open **From Quill**, pick the recap, check it and save it. It starts as Private, so choose a permission before you share it.
+
+Only Public, Retelling and Anonymous entries can be adapted, and Quill checks again when you confirm. Changing an entry's permission later stops new adaptations but doesn't remove quests already made. Hook marks and link history stay in your saved variables and are never put in backups.
+
+### Open a tale's illustrations
+
+With Quiet Horizon 0.5.1 or later installed, select a permitted entry and click **Horizon** or type `/cft horizon`. Horizon shows the illustrations linked to it. It gets the title, kind and credit only, never the story text or notes, and checks the permission each time. Save any drafts before you switch.
+
 ## Future releases
 
 - Further regional collections as Forever evolves, more historic and regional Retail collections, longer stories and more player-created folklore.
