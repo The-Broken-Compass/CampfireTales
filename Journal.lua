@@ -24,6 +24,10 @@ local function box(parent,x,y,w,h,max,multi)
     local e=CreateFrame("EditBox",nil,parent,multi and nil or "InputBoxTemplate")
     e:SetSize(w,h) e:SetPoint("TOPLEFT",x,y) e:SetAutoFocus(false) e:SetFontObject("ChatFontNormal")
     e:SetMaxLetters(max) e:SetMultiLine(multi or false)
+    e:SetBlinkSpeed(0.5) e:EnableMouse(true)
+    if e.SetMouseClickEnabled then e:SetMouseClickEnabled(true) end
+    if e.SetMouseMotionEnabled then e:SetMouseMotionEnabled(true) end
+    if e.SetHighlightColor then e:SetHighlightColor(.24,.48,.76,.72) end
     e:SetScript("OnEscapePressed",function(self) self:ClearFocus() end)
     if not multi then e:SetScript("OnEnterPressed",function(self) self:ClearFocus() end) end
     return e
@@ -35,9 +39,12 @@ local function panel(parent,x,y,w,h)
     p:SetBackdropColor(.11,.085,.066,1) p:SetBackdropBorderColor(.28,.20,.13,1)
     return p
 end
--- Native EditBox handles click placement, selection, deletion and keyboard editing.
--- The extra caret is only visual; it never takes mouse or keyboard input.
+-- Native EditBox handles keyboard editing and the actual selection/clipboard.
+-- A separate viewport-sized pointer surface owns mouse gestures. It
+-- never scrolls with the EditBox, and never covers the scrollbar.
+-- The underlying native EditBox still handles keyboard and clipboard.
 local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
+    clickNavigation=clickNavigation or not readOnly
     local p=panel(parent,x,y,w,h)
     local s=CreateFrame("ScrollFrame",nil,p,"UIPanelScrollFrameTemplate")
     s:SetPoint("TOPLEFT",8,-7) s:SetPoint("BOTTOMRIGHT",-27,7)
@@ -48,6 +55,7 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
     e:SetJustifyH("LEFT") e:SetJustifyV("TOP")
     e:SetTextInsets(padX,padX,padY,padY)
     e:SetBlinkSpeed(0.5)
+    if e.SetHighlightColor then e:SetHighlightColor(.24,.48,.76,.72) end
     e:SetAltArrowKeyMode(false)
     e:EnableMouse(not readOnly)
     e:SetPoint("TOPLEFT",s,"TOPLEFT",0,0)
@@ -65,7 +73,29 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
     local insetX,insetY=padX,-padY
     local blinking,phase,elapsed=false,true,0
     local layout,layoutText,layoutWidth,measureFont
+    local press,lastClick
+    local selectionAnchor,selectionEnd,applyingRange
+    local surface
+    if clickNavigation then
+        -- Do not parent this to the scroll child: the hit target must stay
+        -- fixed in the visible viewport even when the text scrolls.
+        surface=CreateFrame("Frame",nil,p)
+        surface:SetAllPoints(s)
+        surface:SetFrameLevel(e:GetFrameLevel()+1)
+        surface:EnableMouse(true)
+        if surface.SetMouseClickEnabled then surface:SetMouseClickEnabled(true) end
+        if surface.SetMouseMotionEnabled then surface:SetMouseMotionEnabled(true) end
+        surface:EnableMouseWheel(true)
+        e.selectionSurface=surface
+    end
+    local function cancelDrag()
+        press=nil
+        if surface then surface:SetScript("OnUpdate",nil) end
+    end
     local measuring=clickNavigation and p:CreateFontString(nil,"ARTWORK") or nil
+    local heightMeasure=p:CreateFontString(nil,"ARTWORK")
+    heightMeasure:SetFontObject("ChatFontNormal"); heightMeasure:SetWidth(w-35-2*padX); heightMeasure:SetWordWrap(true); heightMeasure:Hide()
+    function e:ResetEditorScroll() s:SetVerticalScroll(0) end
     if measuring then measuring:SetFontObject("ChatFontNormal") measuring:SetWordWrap(false) measuring:Hide() end
     local function measure(text)
         if not measuring or text=="" then return 0 end
@@ -75,7 +105,7 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         local glyphs=#(text:gsub("[\128-\191]",""))
         return glyphs*(select(2,e:GetFont()) or 13)*.5
     end
-    local function getLayout()
+    local function getLayout(throughRow)
         local text=e:GetText()
         local width=math.max(1,e:GetWidth()-padX*2)
         local path,size,flags=e:GetFont()
@@ -85,20 +115,21 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
             measureFont=fontKey layout=nil
         end
         if not layout or layoutText~=text or layoutWidth~=width then
-            layout=CT.editorLayout(text,width,measure)
+            layout=CT.editorLayoutBuilder(text,width,measure)
             layoutText=text layoutWidth=width
         end
-        return layout
+        return layout(throughRow)
     end
-    local function pointer()
+    local function pointer(outside)
         if not GetCursorPosition then return end
-        local mouseX,mouseY=GetCursorPosition()
+        local mouseX,mouseY=CT.publicCall(GetCursorPosition)
+        if type(mouseX)~="number" or type(mouseY)~="number" then return end
         local scale=s:GetEffectiveScale()
         local left,top=s:GetLeft(),s:GetTop()
         if not left or not top or not scale or scale<=0 then return end
         local px,py=mouseX/scale-left,top-mouseY/scale
-        if px<0 or py<0 or px>s:GetWidth() or py>s:GetHeight() then return end
-        return px,py+(s:GetVerticalScroll() or 0),mouseX,mouseY
+        if not outside and (px<0 or py<0 or px>s:GetWidth() or py>s:GetHeight()) then return end
+        return px,py,mouseX,mouseY
     end
     local cursorEvents=0
     local function updateCaret()
@@ -134,6 +165,8 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         updateHitRect()
     end
     local function stopBlink()
+        cancelDrag()
+        lastClick=nil selectionAnchor=nil selectionEnd=nil
         blinking=false elapsed=0 phase=false
         e:SetScript("OnUpdate",nil)
         caret:Hide()
@@ -153,9 +186,16 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
     end
     function e:SetEditorReadOnly(value)
         readOnly=value and true or false
+        if surface then
+            surface:EnableMouse(not readOnly)
+            if surface.SetMouseClickEnabled then surface:SetMouseClickEnabled(not readOnly) end
+            if surface.SetMouseMotionEnabled then surface:SetMouseMotionEnabled(not readOnly) end
+            if readOnly then surface:Hide() else surface:Show() end
+        end
         if readOnly then
             self:ClearFocus()
             stopBlink()
+            self:HighlightText(0,0)
             self:Disable()
             self:EnableMouse(false)
             if self.SetMouseClickEnabled then self:SetMouseClickEnabled(false) end
@@ -173,21 +213,42 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         -- Focus alone must not jump the viewport back to the previous cursor.
     end)
     e:SetScript("OnEditFocusLost",stopBlink)
-    e:SetScript("OnHide",function(self) self:ClearFocus() stopBlink() end)
-    e:SetScript("OnShow",updateHitRect)
+    e:SetScript("OnHide",function(self)
+        self:ClearFocus() stopBlink()
+        if surface then surface:Hide() end
+    end)
+    e:SetScript("OnShow",function()
+        if surface and not readOnly then surface:Show() end
+        updateHitRect()
+    end)
     e:SetScript("OnTextChanged",function(self)
+        cancelDrag()
+        selectionAnchor=nil selectionEnd=nil lastClick=nil
         layout=nil
         local fontHeight=select(2,self:GetFont()) or 13
         local lines=self:GetNumLetters()
         local _,newlines=self:GetText():gsub("\n","")
         local cols=math.max(1,math.floor((w-35-2*padX)/(fontHeight*.48)))
-        self:SetHeight(math.max(h-14,(math.ceil(lines/cols)+newlines+3)*fontHeight+2*padY))
+        local estimated=(math.ceil(lines/cols)+newlines+3)*fontHeight+2*padY
+        if heightMeasure.GetStringHeight and #self:GetText()<=16000 then
+            local ok,measured=pcall(function()
+                local path,size,flags=self:GetFont()
+                if path and size then heightMeasure:SetFont(path,size,flags or "") end
+                heightMeasure:SetText(CT.plain(self:GetText()))
+                return heightMeasure:GetStringHeight()
+            end)
+            if ok and CT.safe(measured) and type(measured)=="number" and measured>0 then estimated=math.max(estimated,measured+fontHeight*2+2*padY) end
+        end
+        self:SetHeight(math.max(h-14,estimated))
         updateHitRect()
     end)
     e:SetScript("OnCursorChanged",function(self,xPos,yPos,_,cursorHeight)
         if not CT.safe(xPos) or not CT.safe(yPos) or not CT.safe(cursorHeight)
             or type(xPos)~="number" or type(yPos)~="number" or type(cursorHeight)~="number" then return end
         cursorEvents=cursorEvents+1
+        if not applyingRange and not press and self:GetCursorPosition()~=selectionEnd then
+            selectionAnchor=nil selectionEnd=nil
+        end
         -- Some client layouts include text insets in the event coordinates.
         -- Calibrate on the start of the first line to avoid applying them twice.
         if self:GetCursorPosition()==0 then
@@ -199,60 +260,144 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         ch=math.max(10,cursorHeight)
         if not readOnly and self:HasFocus() then
             phase=true elapsed=0
-            revealCursor()
+            if press then updateCaret() else revealCursor() end
         else
             updateCaret()
         end
     end)
     if clickNavigation then
-        local function placeAt(px,py)
-            if readOnly or not e:IsEnabled() or not e:IsVisible() or not px then return end
-            local rows=getLayout()
-            local lineHeight=ch
-            if e.GetSpacing then lineHeight=lineHeight+(e:GetSpacing() or 0) end
-            local pos,visualX,visualY=CT.editorCursorAt(rows,px-padX,py-padY,lineHeight,measure)
-            e:SetFocus()
-            -- Keep normal selection handling for native clicks, but clear a stale
-            -- selection when explicitly placing the cursor via the fallback.
-            e:HighlightText(0,0)
+        local function editable()
+            return not readOnly and e:IsEnabled() and e:IsVisible()
+        end
+        local function lineHeight()
+            return math.max(1,ch+(e.GetSpacing and (e:GetSpacing() or 0) or 0))
+        end
+        local function positionAt(px,py)
+            local height=lineHeight()
+            local y=py+(s:GetVerticalScroll() or 0)-padY
+            local rows=getLayout(math.floor(math.max(0,y)/height)+1)
+            return CT.editorCursorAt(rows,px-padX,y,height,measure)
+        end
+        local function setRange(pos,visualX,visualY,anchor,dragging)
             local before=cursorEvents
+            applyingRange=true
+            -- Set the cursor before applying a real native selection so
+            -- Ctrl+C/Ctrl+X/Ctrl+V work without a custom clipboard.
             e:SetCursorPosition(pos)
-            if cursorEvents==before then cx=padX+visualX cy=-padY-visualY end
-            phase=true elapsed=0 revealCursor()
-        end
-        local down,lastClick
-        e:HookScript("OnMouseDown",function(_,mouseButton)
-            if mouseButton=="LeftButton" and not readOnly then
-                local px,py,mx,my=pointer()
-                if px then down={x=mx,y=my,events=cursorEvents} end
+            if anchor~=nil and anchor~=pos then
+                e:HighlightText(math.min(anchor,pos),math.max(anchor,pos))
+                selectionAnchor=anchor selectionEnd=pos
+            else
+                e:HighlightText(0,0)
+                selectionAnchor=nil selectionEnd=nil
             end
-        end)
-        e:HookScript("OnMouseUp",function(_,mouseButton)
-            local press=down down=nil
-            if mouseButton~="LeftButton" or not press or readOnly then return end
+            applyingRange=false
+            if cursorEvents==before or dragging then
+                cx=padX+visualX cy=-padY-visualY
+            end
+            phase=true elapsed=0
+            if dragging then updateHitRect() else revealCursor() end
+        end
+        local function updateDrag(dt,final)
+            local active=press
+            if not active or not editable() or not e:HasFocus() then cancelDrag() return end
+            local px,py,mx,my=pointer(true)
+            if not px then return end
+            local scale=s:GetEffectiveScale() or 1
+            if not active.dragging then
+                if math.abs(mx-active.x)>3*scale or math.abs(my-active.y)>3*scale then
+                    active.dragging=true lastClick=nil
+                else return end
+            end
+            local height=s:GetHeight()
+            if not final then
+                local delta=py<0 and py or py>height and py-height or 0
+                if delta~=0 then
+                    local direction=delta<0 and -1 or 1
+                    local speed=math.min(600,80+math.abs(delta)*5)
+                    local current=s:GetVerticalScroll() or 0
+                    local target=math.max(0,math.min(s:GetVerticalScrollRange(),current+direction*speed*math.min(dt,0.1)))
+                    if target~=current then s:SetVerticalScroll(target) end
+                end
+            end
+            local pos,visualX,visualY=positionAt(math.max(0,math.min(s:GetWidth(),px)),math.max(0,math.min(math.max(0,height-0.01),py)))
+            if final or active.last~=pos or active.lastEvents~=cursorEvents then
+                setRange(pos,visualX,visualY,active.anchor,true)
+                active.last=pos active.lastEvents=cursorEvents
+                CT.editorMouseStatus="drag "..math.abs(pos-active.anchor).." bytes"
+            end
+        end
+        local function mouseUp(_,mouseButton)
+            if mouseButton~="LeftButton" or not press then return end
+            local active=press
+            updateDrag(0,true)
+            cancelDrag()
+            if active.dragging then
+                CT.editorMouseStatus="released "..math.abs((active.last or active.anchor)-active.anchor).." bytes"
+            else
+                local _,_,mx,my=pointer()
+                local now=CT.publicCall(GetTime)
+                if mx and type(now)=="number" and not active.special then lastClick={at=now,x=mx,y=my} end
+                CT.editorMouseStatus=active.special or "click released"
+            end
+        end
+        local function dragTick(_,dt)
+            if not press or not editable() or not e:HasFocus() then cancelDrag() return end
+            -- The mouse-up may go to another frame after leaving the box.
+            -- Support both button identifier conventions on older clients.
+            local held=CT.publicCall(IsMouseButtonDown,"LeftButton")
+            if held~=true then
+                local numeric=CT.publicCall(IsMouseButtonDown,1)
+                if numeric==true or held==nil then held=numeric end
+            end
+            if held==nil then held=CT.publicCall(IsMouseButtonDown) end
+            if held==false then mouseUp(surface,"LeftButton") else updateDrag(dt,false) end
+        end
+        surface:SetScript("OnMouseDown",function(_,mouseButton)
+            if mouseButton~="LeftButton" or not editable() then return end
             local px,py,mx,my=pointer()
-            if not px or math.abs(mx-press.x)>4 or math.abs(my-press.y)>4 then return end
-            if (IsShiftKeyDown and IsShiftKeyDown()) or (IsControlKeyDown and IsControlKeyDown()) then return end
-            local now=GetTime and GetTime()
-            local repeated=now and lastClick and now-lastClick.at<0.35 and math.abs(mx-lastClick.x)<4 and math.abs(my-lastClick.y)<4
-            if now then lastClick={at=now,x=mx,y=my} end
-            if repeated then return end
-            -- Native clicks and selection win when the client moves the cursor
-            -- to the clicked line. Otherwise calculate a precise byte offset.
-            local nearLine=py>=-cy-3 and py<=-cy+ch+3
-            if cursorEvents~=press.events and nearLine then return end
-            placeAt(px,py)
-        end)
-        local function containerClick(_,mouseButton)
-            if mouseButton=="LeftButton" and not readOnly then
-                local px,py=pointer()
-                if px then placeAt(px,py) end
+            if not px then CT.editorMouseStatus="press outside viewport" return end
+            local pos,visualX,visualY=positionAt(px,py)
+            local previous=e:GetCursorPosition()
+            local alreadyFocused=e:HasFocus()
+            local now=CT.publicCall(GetTime)
+            local scale=s:GetEffectiveScale() or 1
+            local repeated=alreadyFocused and type(now)=="number" and lastClick and now-lastClick.at<0.35
+                and math.abs(mx-lastClick.x)<4*scale and math.abs(my-lastClick.y)<4*scale
+            local shifted=alreadyFocused and CT.publicCall(IsShiftKeyDown)==true
+            local anchor=shifted and ((selectionEnd==previous and selectionAnchor) or previous) or pos
+            lastClick=nil
+            if not alreadyFocused then e:SetFocus() end
+            if not e:HasFocus() then CT.editorMouseStatus="focus failed" return end
+            press={anchor=anchor,x=mx,y=my,dragging=false}
+            if shifted then
+                setRange(pos,visualX,visualY,anchor,false)
+                press.special="shift selection"
+            elseif repeated then
+                local first,last=CT.editorWordRange(e:GetText(),pos)
+                press.anchor=first
+                setRange(last,visualX,visualY,first,false)
+                press.special="word selection"
+            else
+                setRange(pos,visualX,visualY,nil,false)
             end
-        end
-        s:HookScript("OnMouseUp",containerClick)
-        p:HookScript("OnMouseUp",containerClick)
+            CT.editorMouseStatus="press captured"
+            -- Tracking belongs to the pointer surface, not the caret's
+            -- blinking handler or native EditBox mouse callbacks.
+            surface:SetScript("OnUpdate",dragTick)
+        end)
+        surface:SetScript("OnMouseUp",mouseUp)
+        surface:SetScript("OnHide",function() cancelDrag() lastClick=nil end)
+        surface:SetScript("OnMouseWheel",function(_,delta)
+            if not editable() then return end
+            local current=s:GetVerticalScroll() or 0
+            local target=math.max(0,math.min(s:GetVerticalScrollRange(),current-delta*lineHeight()*3))
+            if target~=current then s:SetVerticalScroll(target) end
+        end)
         function e:JumpEditorPosition(atEnd)
             if readOnly or not self:IsEnabled() then return end
+            cancelDrag()
+            lastClick=nil selectionAnchor=nil selectionEnd=nil
             self:SetFocus()
             self:HighlightText(0,0)
             local pos=atEnd and #self:GetText() or 0
@@ -306,15 +451,19 @@ local tab="Tales"
 local page=1
 local selected,selectedInbox
 local original={}
+local blankBaseline
 local draftKind="Tale"
 local tabButtons={}
 local search=box(left,13,-45,258,24,100)
 local rows={}
 local count=label(left,"",13,-75,"GameFontHighlightSmall",muted)
 local controls={}
+local hookOnly=false
+local hookFilter,questHook,createQuest,relatedQuest,horizonButton
 local refreshList,load,reset,openPanel
 local function chooseTab(v)
     tab=v page=1 selected=nil selectedInbox=false
+    if v=="Inbox" then hookOnly=false end
     refreshList()
     reset(v=="Rumors" and "Rumor" or "Tale")
 end
@@ -384,6 +533,18 @@ end
 local function clearFormFocus()
     for _,e in ipairs({title,author,location,heard,tags,body,notes}) do e:ClearFocus() end
 end
+local function unsavedJournal()
+    if selectedInbox then return false end
+    local r=raw()
+    local saved=selected and CT.find(selected)
+    if saved then
+        local e=CT.entry(r)
+        return not e or not CT.same(e,saved) or e.notes~=saved.notes or e.favorite~=saved.favorite
+    end
+    if original.title or original.body then return true end
+    return r.title~="" or r.body~="" or r.notes~="" or r.tags~="" or r.heardFrom~=""
+        or (blankBaseline and (r.author~=blankBaseline.author or r.location~=blankBaseline.location or r.kind~=blankBaseline.kind or r.truth~=blankBaseline.truth or r.permission~=blankBaseline.permission)) or r.favorite
+end
 local function formEnabled(enabled)
     if not enabled then clearFormFocus() end
     local readOnly=not enabled or (selected~=nil and original.received)
@@ -404,6 +565,20 @@ local function buttons()
     share:SetEnabled(not selectedInbox and e~=nil and e.permission==p and CT.canShare(e))
     retell:SetEnabled(not selectedInbox and e~=nil and e.permission==p and CT.canRetell(e))
     remove:SetEnabled(selected~=nil)
+    if horizonButton then
+        local b=QuietHorizonRPBridge
+        local available=type(b)=="table" and b.version==1 and b.edition==CT.edition and type(b.open)=="function"
+        if available then horizonButton:Show() else horizonButton:Hide() end
+        horizonButton:SetEnabled(available and not selectedInbox and e~=nil and e.permission==p and CT.questSource(e)~=nil)
+    end
+    if questHook then
+        local b=CT.quillBridge and CT.quillBridge()
+        local saved=not selectedInbox and e~=nil
+        questHook:SetEnabled(saved); questHook:SetText(CT.isQuestHook(e) and "Hook: marked" or "Quest hook")
+        if CT.isQuestHook(e) then questHook:LockHighlight() else questHook:UnlockHighlight() end
+        createQuest:SetEnabled(saved and b~=nil and e.permission==p and CT.questSource(e)~=nil)
+        relatedQuest:SetEnabled(saved and b~=nil)
+    end
 end
 local function fill(e)
     clearFormFocus()
@@ -418,12 +593,15 @@ local function fill(e)
     provenance:SetText(CT.plain(e.receivedFrom and e.receivedFrom~="" and ("Passed on by: "..e.receivedFrom) or (e.heardFrom and e.heardFrom~="" and ("Heard from: "..e.heardFrom) or "Unshared journal entry")))
 end
 reset=function(k,draft)
+    if CT.CloseQuestWindow then CT.CloseQuestWindow() end
     selected=nil selectedInbox=false original=draft or {} draftKind=k or "Tale"
     fill(draft or {kind=draftKind,author=CT.actorName(),location=CT.zone()})
+    blankBaseline=raw()
     formEnabled(true) buttons() refreshList()
     say(draft and "Review the draft and save it to your journal." or "Write a new entry. Save it to your character's journal.")
 end
 load=function(e,inbox)
+    if CT.CloseQuestWindow then CT.CloseQuestWindow() end
     selected=e.id selectedInbox=inbox original=e
     fill(e) formEnabled(not inbox) buttons() refreshList()
     say(inbox and "Review this entry, then accept it or decline it." or ("Reading "..e.title.." | "..CT.permissionHelp[CT.permission(e)]))
@@ -436,12 +614,19 @@ refreshList=function()
     for _,e in ipairs(source) do
         local visible=(tab=="Inbox" or (tab=="Tales" and e.kind=="Tale") or (tab=="Rumors" and e.kind=="Rumor") or (tab=="Stars" and e.favorite))
         local hay=table.concat({e.title,e.body,e.author,e.tags,e.location,e.heardFrom,e.truth}," "):lower()
-        if visible and (q=="" or hay:find(q,1,true)) then list[#list+1]=e end
+        local marked=CT.isQuestHook and CT.isQuestHook(e)
+        if marked then hay=hay.." quest hook" end
+        if visible and (not hookOnly or marked) and (q=="" or hay:find(q,1,true)) then list[#list+1]=e end
     end
     table.sort(list,function(a,b) if a.learned==b.learned then return a.title<b.title end return a.learned>b.learned end)
     local pages=math.max(1,math.ceil(#list/10)) page=math.min(page,pages)
     count:SetText(#list.." entries   |   "..#CT.db.inbox.." offers")
     pageLabel:SetText(page.." / "..pages)
+    if hookFilter then
+        hookFilter:SetEnabled(tab~="Inbox")
+        if hookOnly then hookFilter:LockHighlight() else hookFilter:UnlockHighlight() end
+        hookFilter:SetText(hookOnly and "Hooks only" or "Quest hooks")
+    end
     for name,b in pairs(tabButtons) do
         b:SetText(name) b:Enable()
         if name==tab then b:LockHighlight() else b:UnlockHighlight() end
@@ -449,7 +634,7 @@ refreshList=function()
     for i,b in ipairs(rows) do
         local e=list[(page-1)*10+i] b.entry=e
         if e then
-            b.title:SetText(CT.plain((e.favorite and "* " or "")..e.title))
+            b.title:SetText(CT.plain((e.favorite and "* " or "")..((CT.isQuestHook and CT.isQuestHook(e)) and "[Hook] " or "")..e.title))
             b.info:SetText(CT.plain(e.kind.." / "..CT.permission(e).." / "..(e.author~="" and e.author or "Unknown")))
             if e.id==selected then b:SetBackdropColor(.33,.22,.12,1) else b:SetBackdropColor(.17,.13,.10,1) end
             b:Show()
@@ -729,6 +914,7 @@ function CT.CaptureEnded(draft)
     if mode=="capture" then modal:Hide() mode=nil end
 end
 openPanel=function(which,e,target)
+    if CT.CloseQuestWindow then CT.CloseQuestWindow() end
     if CT.CloseBooks then CT.CloseBooks() end
     if CT.CloseLibrary then CT.CloseLibrary() end
     if which=="capture" and CT.db.captureDraft then reviewCapture() return end
@@ -812,6 +998,7 @@ function CT.RefreshUI()
     receive:SetChecked(CT.db.settings.receive)
     listen:SetText(CT.capture and "Stop / Review" or (CT.db.captureDraft and "Review capture" or "Listen / Capture"))
     refreshList()
+    buttons()
     refreshInvite()
     if CT.RefreshLibrary then CT.RefreshLibrary() end
     if CT.RefreshBooks then CT.RefreshBooks() end
@@ -828,6 +1015,8 @@ SLASH_CAMPFIRETALES1="/campfire"
 SLASH_CAMPFIRETALES2="/cft"
 SlashCmdList.CAMPFIRETALES=function(msg)
     msg=CT.trim(msg):lower()
+    if msg=="horizon" and CT.OpenHorizonLinks then CT.OpenHorizonLinks();return end
+    if msg=="status" then CT.print("v"..CT.version.." | "..CT.edition.." | editor mouse: "..(CT.editorMouseStatus or "none")) return end
     local minimapAction=msg:match("^minimap%s+(.+)$")
     if (msg=="minimap" or minimapAction) and CT.minimapCommand then CT.minimapCommand(minimapAction or "show") return end
     if msg=="cancel" then CT.cancelShare() return end
@@ -1061,6 +1250,7 @@ bRestore=button(backup,"Restore page",390,-453,156,function()
     say("Backup restored: "..result.added.." added to the journal.")
 end)
 function CT.OpenBackup()
+    if CT.CloseQuestWindow then CT.CloseQuestWindow() end
     if CT.CloseBooks then CT.CloseBooks() end
     if not CT.db then return end
     if CT.CloseLibrary then CT.CloseLibrary() end
@@ -1074,7 +1264,7 @@ function CT.OpenBackup()
         bpage:SetText("No export yet") backupStatus("Export your saved journal or a single selected entry. Save any changes first.")
     end
 end
-button(f,"Backup / Restore",587,-22,140,CT.OpenBackup)
+button(f,"Backup / Restore",502,-22,125,CT.OpenBackup)
 f:HookScript("OnHide",function() btext:ClearFocus() end)
 
 -- Target actions work with or without TRP3. No hooks into protected unit menus,
@@ -1168,6 +1358,7 @@ do
     rp:SetScript("OnEvent",function() if rp:IsVisible() then refreshTarget() end end)
     function CT.CloseTargetPanel() rp:Hide() end
     function CT.OpenTarget()
+    if CT.CloseQuestWindow then CT.CloseQuestWindow() end
         if CT.CloseBooks then CT.CloseBooks() end
         if not CT.db then return end
         if CT.CloseLibrary then CT.CloseLibrary() end
@@ -1177,7 +1368,7 @@ do
         help:SetText("Actions use your target's game name. Invitations require acceptance; no story or chat is sent without your choice.")
         rp:Show() refreshTarget()
     end
-    button(f,"Target / RP",733,-22,112,CT.OpenTarget)
+    button(f,"Target / RP",631,-22,105,CT.OpenTarget)
 end
 
 -- Separate opt-in world catalog; multi-level browse avoids a giant
@@ -1358,6 +1549,7 @@ local function buildLibrary()
     function CT.CloseLibrary() find:ClearFocus() lib:Hide() end
     function CT.RefreshLibrary() if lib:IsVisible() then draw() end end
     function CT.OpenLibrary()
+    if CT.CloseQuestWindow then CT.CloseQuestWindow() end
         if CT.CloseBooks then CT.CloseBooks() end
         if not CT.db then return end
         if not f:IsShown() then CT.toggle() end
@@ -1370,7 +1562,7 @@ local function buildLibrary()
         lib:Show() draw()
     end
     f:HookScript("OnHide",CT.CloseLibrary)
-    button(f,"World Library",313,-22,130,CT.OpenLibrary)
+    button(f,"World Library",264,-22,115,CT.OpenLibrary)
 end
 buildLibrary()
 
@@ -1494,6 +1686,7 @@ do
     function CT.CloseBooks() find:ClearFocus() shelf:Hide() end
     function CT.RefreshBooks() if shelf:IsVisible() then draw() end end
     function CT.OpenBooks()
+    if CT.CloseQuestWindow then CT.CloseQuestWindow() end
         if not CT.db then return end
         if not f:IsShown() then CT.toggle() end
         if modal:IsVisible() then
@@ -1505,6 +1698,137 @@ do
         shelf:Show() draw()
     end
     f:HookScript("OnHide",CT.CloseBooks)
-    button(f,"Collected Books",449,-22,132,CT.OpenBooks)
+    button(f,"Collected Books",383,-22,115,CT.OpenBooks)
 end
 
+
+-- Optional companion features. All actions are explicit and use saved entries.
+hookFilter=button(left,"Quest hooks",167,-72,106,function()
+    hookOnly=not hookOnly; page=1; refreshList()
+end) hookFilter:SetHeight(18)
+questHook=button(right,"Quest hook",150,-180,120,function()
+    local marked,err=CT.toggleQuestHook(selected)
+    if marked==nil then say(err); return end
+    buttons(); refreshList(); say(marked and "Marked as a local quest hook." or "Quest hook mark removed.")
+end) questHook:SetHeight(18)
+createQuest=button(right,"Create quest",280,-180,137,function()
+    local b=CT.quillBridge()
+    local e=selected and CT.find(selected)
+    if selectedInbox or not b or not CT.questSource(e) then say("Save a permitted entry and enable the matching Wayward Quill edition."); return end
+    if unsavedJournal() then say("Save your journal changes before creating a quest."); return end
+    local ok,err=CT.publicCall(b.openSource,CT.questKey(e))
+    if ok then f:Hide() else say(err or "Open Quill and close any unsaved draft or dialog first.") end
+end) createQuest:SetHeight(18)
+local questWindow=panel(f,135,-100,630,438)
+questWindow:SetFrameLevel(f:GetFrameLevel()+25); questWindow:EnableMouse(true); questWindow:Hide()
+function CT.CloseQuestWindow() questWindow:Hide() end
+local questHeading=label(questWindow,"",15,-13,"GameFontNormalLarge")
+local questNotice=label(questWindow,"",15,-43,"GameFontHighlightSmall",muted)
+questNotice:SetWidth(600); questNotice:SetWordWrap(true)
+local questRows,questData={},{}
+local questMode,questOffset,questSelected
+local questPreview,questScroll=scrollBox(questWindow,15,-250,600,124,14000,true,false)
+local questAction,questPrev,questNext
+local questPage=label(questWindow,"",226,-399,"GameFontHighlightSmall",muted)
+local function drawQuestWindow()
+    questOffset=math.max(0,math.min(questOffset,math.floor(math.max(0,#questData-1)/5)*5))
+    for i,b in ipairs(questRows) do
+        local r=questData[questOffset+i]; b.entry=r
+        if r then
+            b:SetText(CT.plain(CT.clean((questMode=="related" and ("["..r.status.."] ") or "")..r.title,92)))
+            if questSelected==r then b:LockHighlight() else b:UnlockHighlight() end
+            b:Show()
+        else b:Hide() end
+    end
+    questPage:SetText(#questData==0 and "None" or ((questOffset+1).." - "..math.min(#questData,questOffset+5).." / "..#questData))
+    questPrev:SetEnabled(questOffset>0); questNext:SetEnabled(questOffset+5<#questData)
+    questAction:SetEnabled(questSelected~=nil and (questMode~="related" or questSelected.status~="Removed"))
+end
+for i=1,5 do
+    questRows[i]=button(questWindow,"",15,-86-(i-1)*31,600,function(self)
+        questSelected=self.entry
+        if not questSelected then return end
+        local r=questSelected
+        local text=questMode=="related" and (r.title.."\n"..r.status.." | Adapted "..(date and date("%Y-%m-%d",r.created) or tostring(r.created)).."\n"..(r.status=="Removed" and "Historical adaptation. Design was removed." or "Open this saved quest in Quill."))
+            or (r.title.."\n"..(r.origin or "").." | "..(r.outcome or "").."\n\n"..r.body..((r.credit or "")~="" and ("\n\n["..r.credit.."]") or ""))
+        questPreview:SetText(text); questScroll:SetVerticalScroll(0)
+        drawQuestWindow()
+    end)
+end
+function CT.OpenQuestRecapDraft(id)
+    local draft,err=CT.questRecapDraft(id)
+    if not draft then return nil,err end
+    if not CT.db then return nil,"Campfire Tales is not ready." end
+    if initialized and unsavedJournal() then return nil,"Save or clear your CFT journal draft first." end
+    if modal:IsShown() or backup:IsShown() then return nil,"Close the CFT narration or backup dialog first." end
+    if not f:IsShown() then CT.toggle() end
+    if draft.author=="" then draft.author=CT.actorName() end
+    questWindow:Hide(); CT.CloseLibrary(); CT.CloseBooks(); CT.CloseTargetPanel()
+    tab="Tales"; hookOnly=false; page=1; search:SetText("")
+    reset("Tale",draft)
+    say("Review the public recap. It starts Private; choose a permission and Save when ready.")
+    return true
+end
+questAction=button(questWindow,"Open quest",15,-392,174,function()
+    if not questSelected then return end
+    local ok,err
+    if questMode=="related" then
+        if unsavedJournal() then questNotice:SetText("Save your journal changes first."); return end
+        local b=CT.quillBridge()
+        if b then ok,err=CT.publicCall(b.openQuest,questSelected.id) end
+        if ok then questWindow:Hide(); f:Hide() end
+    else ok,err=CT.OpenQuestRecapDraft(questSelected.id) end
+    if not ok then questNotice:SetText(CT.plain(err or "Matching companion addon is unavailable.")) end
+end)
+questPrev=button(questWindow,"<",331,-392,65,function() questOffset=questOffset-5; drawQuestWindow() end)
+questNext=button(questWindow,">",404,-392,65,function() questOffset=questOffset+5; drawQuestWindow() end)
+button(questWindow,"Close",480,-392,135,function() questWindow:Hide() end)
+questWindow:HookScript("OnHide",function() questPreview:ClearFocus(); questPreview:SetText(""); questData={}; questSelected=nil end)
+local function openQuestWindow(mode)
+    if modal:IsShown() or backup:IsShown() then say("Close the narration or backup dialog first."); return end
+    CT.CloseLibrary(); CT.CloseBooks(); CT.CloseTargetPanel(); clearFormFocus(); search:ClearFocus()
+    local b=CT.quillBridge()
+    if not b then say("Enable the matching Wayward Quill version to use this feature."); return end
+    local e=selected and CT.find(selected)
+    local data=mode=="related" and e and CT.publicCall(b.related,CT.questKey(e)) or (mode=="recaps" and CT.publicCall(b.recaps))
+    if type(data)~="table" then data={} end
+    questMode=mode; questData=data; questSelected=nil; questOffset=0
+    questHeading:SetText(mode=="related" and "Related quests and adaptation history" or "Public quest recaps from Wayward Quill")
+    questNotice:SetText(mode=="related" and (#data==0 and "No linked adaptations yet. Create a quest from this entry." or "Select a quest to see its current status or adaptation history.") or (#data==0 and "No saved public quest recaps yet. Reach an ending in Quill and write a recap." or "Select a recap to review. Open a new PRIVATE draft, then choose how to share it."))
+    questAction:SetText(mode=="related" and "Open quest" or "Open tale draft")
+    questPreview:SetText("")
+    questWindow:Show(); drawQuestWindow()
+end
+relatedQuest=button(right,"Related quests",283,-381,134,function() openQuestWindow("related") end) relatedQuest:SetHeight(18)
+button(f,"From Quill",740,-22,105,function() openQuestWindow("recaps") end)
+f:HookScript("OnShow",function() if CT.db then buttons() end end)
+f:HookScript("OnHide",function() questWindow:Hide() end)
+
+
+-- Quiet Horizon is optional. A source link is always checked through the
+-- permissions-aware quest-source projection, not through private journal data.
+function CT.OpenHorizonEntry(e)
+    if not CT.db or not CT.questSource(e) then return false,"Tale is no longer eligible." end
+    if initialized and unsavedJournal() then return false,"Save or clear your journal draft first." end
+    if modal:IsShown() or backup:IsShown() or questWindow:IsShown() then return false,"Close the narration, backup or quest dialog first." end
+    if not f:IsShown() then CT.toggle() end
+    questWindow:Hide();CT.CloseLibrary();CT.CloseBooks();CT.CloseTargetPanel()
+    tab=e.kind=="Rumor" and "Rumors" or "Tales";hookOnly=false;page=1;search:SetText("")
+    load(e,false)
+    return true
+end
+function CT.OpenHorizonLinks()
+    if not CT.db then return end
+    if not f:IsShown() then CT.toggle() end
+    if unsavedJournal() or modal:IsShown() or backup:IsShown() or questWindow:IsShown() then say("Save the draft and close dialogs first.");return end
+    local b=QuietHorizonRPBridge
+    local e=not selectedInbox and selected and CT.find(selected)
+    local source=e and CT.questSource(e)
+    if not source then say("Select a saved Public, Retelling or Anonymous tale/rumor.");return end
+    if type(b)~="table" or b.version~=1 or b.edition~=CT.edition or type(b.open)~="function" then say("Enable Quiet Horizon 0.4.0 or later.");return end
+    local ok,err=CT.publicCall(b.open,"Campfire",source.key)
+    if ok then f:Hide() else say(err or "Quiet Horizon could not open this link.") end
+end
+-- Free space between the private notes label and the existing related-quests control.
+horizonButton=button(right,"Horizon",203,-381,74,CT.OpenHorizonLinks)
+horizonButton:SetHeight(18);horizonButton:Hide()

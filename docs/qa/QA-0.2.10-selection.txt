@@ -1,0 +1,43 @@
+CAMPFIRE TALES | 0.2.10 MULTILINE EDITOR HOTFIX
+Forever 0.2.10-forever.1 (interface 16001)
+Retail  0.2.10-retail.1  (interface 120107)
+
+REPORTED ISSUE
+The Words and Private Notes scrollable journal fields do not allow
+reliable click-and-drag text selection. Their new viewport mouse layer
+matches The Wayward Quill v0.10.2, while maintaining Campfire Tales'
+own UI palette, guarded APIs and separate client installations.
+
+LIVE TEST (repeat independently in each edition)
+1. Back up the WTF folder, fully close the game, install the matching
+   ZIP, log in and verify /cft status shows 0.2.10.
+2. Open Tales > + New entry. Enter "The lantern burns brightly." in The
+   Words and Private Notes. Click between letters; select lantern in
+   both directions, then Ctrl+C/Ctrl+V between fields. Immediately after
+   the drag /cft status should show "editor mouse: released 7 bytes".
+3. Try double-click, Shift-click, keyboard selection, Ctrl+A/Ctrl+X,
+   typing over text, wheel scrolling, Top and End. Add long, wrapped
+   and accented text; select across lines and beyond viewport edges.
+4. Release outside a box, switch tabs, change focus, hide the journal.
+   No stuck selection, moving journal or clipped/stranded caret.
+5. Save and reopen; only actual edits should change text. Verify a
+   received or otherwise protected entry remains read-only and private
+   notes stay private.
+6. Open Backup / Restore and Export journal. Drag across exported text,
+   use Select all and copy; no backup data should change from selection.
+   Verify private notes and non-exportable content remain excluded.
+7. Open World Library and Collected Books read-only previews; no editing
+   or mouse-capture interference. Check ordinary story sharing/listening,
+   minimap, and previously saved entries.
+
+OFFLINE REGRESSION
+The UI simulation exercises the dedicated viewport surface exclusively,
+including selecting/copying/replacing words from both reported fields,
+UTF-8, wraps, click/Shift/double-click, edge and wheel scrolling, scaled
+coordinates, release outside, read-only/hide/focus cleanup, backup
+selection and no save or send on highlighting. A source parity test
+checks the single-line and multiline editor implementations and layout
+helpers across both addons and clients. Actual native event delivery,
+visual selection and system clipboard require live game verification.
+If a step fails, provide /cft status, edition, field and steps. Status
+does not include actual note/story text.

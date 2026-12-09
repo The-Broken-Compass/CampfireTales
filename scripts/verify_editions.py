@@ -1,9 +1,9 @@
-"""Check that each edition's TOC registers exactly its 0.2.7 starter library.
+"""Check that each edition's TOC registers exactly its upstream starter library.
 
 Runs the data files listed in a TOC (everything that feeds CT.libraryPacks,
 in TOC order, stopping before Library.lua) with a small Lua subset
 interpreter, then builds the catalogue the way Library.lua does and compares
-it with the catalogue from the matching 0.2.7 release zip.
+it with the catalogue from the matching upstream release zip.
 
 Usage, from the repository root:
 
@@ -135,8 +135,8 @@ def summary(entries):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--forever-zip", required=True, help="CampfireTales 0.2.7 Forever release zip")
-    ap.add_argument("--retail-zip", required=True, help="CampfireTales 0.2.7-retail.1 release zip")
+    ap.add_argument("--forever-zip", required=True, help="upstream CampfireTales Forever release zip")
+    ap.add_argument("--retail-zip", required=True, help="upstream CampfireTales Retail release zip")
     args = ap.parse_args()
 
     def read_repo(f):
