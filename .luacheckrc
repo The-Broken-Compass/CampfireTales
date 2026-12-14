@@ -12,6 +12,8 @@ globals = {
     "SlashCmdList",
     "StaticPopupDialogs",
     "UISpecialFrames",
+    "BrokenCompassPhaseWindows",
+    "SLASH_BCFOLKLORE1",
 }
 
 -- WoW API and other add-ons the add-on reads. Gathered from the source;
@@ -50,4 +52,16 @@ read_globals = {
     "UnitIsUnit",
     "issecretvalue",
     "time",
+    "BrokenCompassConnected",
+    "C_NamePlate",
+    "CampfireTalesJournal",
+    "ChatEdit_GetActiveWindow",
+    "GetCVarBool",
+    "GetCurrentKeyBoardFocus",
+    "GetUnitName",
+    "InCombatLockdown",
+    "IsLoggedIn",
+    "IsMouseButtonDown",
+    "QuietHorizonRPBridge",
+    "date",
 }

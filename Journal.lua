@@ -1,11 +1,15 @@
 local _, CT = ...
 local gold={0.89,0.70,0.43}
-local muted={0.67,0.62,0.54}
+local muted={0.83,0.79,0.72}
 local
 f=CreateFrame("Frame","CampfireTalesJournal",UIParent,"BackdropTemplate")
-f:SetSize(900,650) f:SetPoint("CENTER") f:SetFrameStrata("DIALOG")
+f:SetSize(1064,674) f:SetPoint("CENTER") f:SetFrameStrata("DIALOG")
 f:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=16,insets={left=3,right=3,top=3,bottom=3}})
 f:SetBackdropColor(.075,.059,.05,.99) f:SetBackdropBorderColor(.63,.43,.24,1)
+CT.bookWindow(f,"BookSpread")
+CT.bookGutter(f,312,64,83,10)
+CT.bookLeaf(f,898,64,84,150)
+CT.bookColophon(f,916,-222,112)
 f:EnableMouse(true) f:SetMovable(true) f:RegisterForDrag("LeftButton")
 f:SetScript("OnDragStart",f.StartMoving) f:SetScript("OnDragStop",f.StopMovingOrSizing)
 f:SetClampedToScreen(true) f:Hide()
@@ -16,7 +20,7 @@ local function label(parent,text,x,y,size,color)
     return s
 end
 local function button(parent,text,x,y,w,fn)
-    local b=CreateFrame("Button",nil,parent,"UIPanelButtonTemplate")
+    local b=(CT.newButton and CT.newButton(parent) or CreateFrame("Button",nil,parent,"UIPanelButtonTemplate"))
     b:SetSize(w,24) b:SetPoint("TOPLEFT",x,y) b:SetText(text) b:SetScript("OnClick",fn)
     return b
 end
@@ -30,6 +34,7 @@ local function box(parent,x,y,w,h,max,multi)
     if e.SetHighlightColor then e:SetHighlightColor(.24,.48,.76,.72) end
     e:SetScript("OnEscapePressed",function(self) self:ClearFocus() end)
     if not multi then e:SetScript("OnEnterPressed",function(self) self:ClearFocus() end) end
+    if CT.attachEditorAccess then CT.attachEditorAccess(e,parent,multi) end
     return e
 end
 local function panel(parent,x,y,w,h)
@@ -221,7 +226,7 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         if surface and not readOnly then surface:Show() end
         updateHitRect()
     end)
-    e:SetScript("OnTextChanged",function(self)
+    local function refreshEditorMetrics(self)
         cancelDrag()
         selectionAnchor=nil selectionEnd=nil lastClick=nil
         layout=nil
@@ -241,7 +246,8 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
         end
         self:SetHeight(math.max(h-14,estimated))
         updateHitRect()
-    end)
+    end
+    e:SetScript("OnTextChanged",refreshEditorMetrics)
     e:SetScript("OnCursorChanged",function(self,xPos,yPos,_,cursorHeight)
         if not CT.safe(xPos) or not CT.safe(yPos) or not CT.safe(cursorHeight)
             or type(xPos)~="number" or type(yPos)~="number" or type(cursorHeight)~="number" then return end
@@ -420,6 +426,7 @@ local function scrollBox(parent,x,y,w,h,max,readOnly,clickNavigation)
     s:HookScript("OnSizeChanged",updateHitRect)
     e:SetEditorReadOnly(readOnly)
     updateHitRect()
+    if CT.attachEditorAccess then CT.attachEditorAccess(e,parent,true,refreshEditorMetrics) end
     return e,s
 end
 local function cycle(parent,options,x,y,w,fn)
@@ -439,14 +446,26 @@ local function check(parent,text,x,y)
     local t=label(parent,text,x+25,y-5,"GameFontHighlightSmall",muted)
     return b,t
 end
-local icon=f:CreateTexture(nil,"ARTWORK") icon:SetSize(40,40) icon:SetPoint("TOPLEFT",16,-14) icon:SetTexture(CT.ICON_TEXTURE)
-label(f,"CAMPFIRE TALES",66,-17,"GameFontNormalLarge")
-label(f,CT.edition:upper().." EDITION   /   v"..CT.version,67,-40,"GameFontHighlightSmall",muted)
-local close=CreateFrame("Button",nil,f,"UIPanelCloseButton") close:SetPoint("TOPRIGHT",-5,-5)
-local status=label(f,"",18,-614,"GameFontHighlightSmall",muted) status:SetWidth(680)
+local icon=f:CreateTexture(nil,"ARTWORK") icon:SetSize(40,40) icon:SetPoint("TOPLEFT",22,-18) icon:SetTexture(CT.ICON_TEXTURE)
+local brand=label(f,"CAMPFIRE TALES",72,-23,"GameFontNormalLarge");brand:SetWidth(248);brand:SetWordWrap(false)
+local editionLabel=label(f,CT.edition:upper().." EDITION   /   v"..CT.version,73,-46,"GameFontHighlightSmall",muted);editionLabel:SetWidth(250);editionLabel:SetWordWrap(false)
+local close=CreateFrame("Button",nil,f,"UIPanelCloseButton") close:SetPoint("TOPRIGHT",-16,-16)
+local status=label(f,"",30,-614,"GameFontHighlightSmall",muted) status:SetWidth(650)
 local function say(msg) status:SetText(CT.plain(msg or "")) end
-local left=panel(f,15,-66,285,535)
-local right=panel(f,310,-66,575,535)
+local left=panel(f,22,-66,285,535)
+local right=panel(f,317,-66,575,535)
+left:SetBackdropColor(.11,.085,.066,.67);right:SetBackdropColor(.11,.085,.066,.67)
+-- Secondary actions stay in contextual menus instead of competing with writing.
+local libraryMenu=panel(f,472,-52,245,204);libraryMenu:SetFrameLevel(f:GetFrameLevel()+28);libraryMenu:EnableMouse(true);libraryMenu:Hide()
+local entryMenu=panel(f,550,-265,300,246);entryMenu:SetFrameLevel(f:GetFrameLevel()+28);entryMenu:EnableMouse(true);entryMenu:Hide()
+local function menuToggle(menu,other) if menu:IsShown() then menu:Hide() else other:Hide();menu:Show() end end
+local function menuButton(menu,text,y,fn) return button(menu,text,12,y,menu==libraryMenu and 221 or 276,function() menu:Hide();fn() end) end
+button(f,"More tools >",472,-22,132,function() menuToggle(libraryMenu,entryMenu) end)
+button(right,"Entry tools >",343,-496,106,function() menuToggle(entryMenu,libraryMenu) end)
+button(f,"Help / tutorials",614,-22,132,function() libraryMenu:Hide();entryMenu:Hide();if CT.Tutorial then CT.Tutorial.open(false) end end)
+button(libraryMenu,"Close",12,-172,221,function() libraryMenu:Hide() end)
+button(entryMenu,"Close",12,-214,276,function() entryMenu:Hide() end)
+f:HookScript("OnHide",function() libraryMenu:Hide();entryMenu:Hide() end)
 local tab="Tales"
 local page=1
 local selected,selectedInbox
@@ -456,31 +475,50 @@ local draftKind="Tale"
 local tabButtons={}
 local search=box(left,13,-45,258,24,100)
 local rows={}
-local count=label(left,"",13,-75,"GameFontHighlightSmall",muted)
+local count=label(left,"",13,-75,"GameFontHighlightSmall",muted);count:SetWidth(145);count:SetWordWrap(false)
 local controls={}
 local hookOnly=false
 local hookFilter,questHook,createQuest,relatedQuest,horizonButton
 local refreshList,load,reset,openPanel
+local favorite
+local favoritesFirst=check(left,"Favorites first",13,-91)
+favoritesFirst:SetScript("OnClick",function(self) if CT.db then CT.db.settings.favoritesFirst=self:GetChecked() and true or false;page=1;refreshList() end end)
 local function chooseTab(v)
+    if tab~=v and f.bcPageTurn then f.bcPageTurn() end
     tab=v page=1 selected=nil selectedInbox=false
     if v=="Inbox" then hookOnly=false end
     refreshList()
     reset(v=="Rumors" and "Rumor" or "Tale")
 end
-for i,v in ipairs({"Tales","Rumors","Inbox","Stars"}) do
-    tabButtons[v]=button(left,v,7+(i-1)*68,-10,67,function() chooseTab(v) end)
+label(left,"YOUR JOURNAL",13,-15,"GameFontNormalSmall")
+for i,v in ipairs({"Tales","Rumors","Inbox"}) do
+    tabButtons[v]=button(f,v,904,-80-(i-1)*34,126,function() chooseTab(v) end)
+    CT.bookmark(tabButtons[v])
 end
 for i=1,10 do
     local b=CreateFrame("Button",nil,left,"BackdropTemplate")
-    b:SetSize(263,35) b:SetPoint("TOPLEFT",11,-92-(i-1)*37)
+    b:SetSize(263,32) b:SetPoint("TOPLEFT",11,-116-(i-1)*34)
     b:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
     b:SetBackdropColor(.17,.13,.10,1)
-    b.title=label(b,"",8,-5,"GameFontNormal") b.title:SetWidth(247) b.title:SetWordWrap(false)
-    b.info=label(b,"",8,-19,"GameFontHighlightSmall",muted) b.info:SetWidth(247) b.info:SetWordWrap(false)
+    b.title=label(b,"",8,-5,"GameFontNormal") b.title:SetWidth(218) b.title:SetWordWrap(false)
+    b.info=label(b,"",8,-19,"GameFontHighlightSmall",muted) b.info:SetWidth(218) b.info:SetWordWrap(false)
     b:SetScript("OnEnter",function(self) self:SetBackdropColor(.27,.20,.13,1) end)
     b:SetScript("OnLeave",function(self) if self.entry and self.entry.id==selected then self:SetBackdropColor(.33,.22,.12,1) else self:SetBackdropColor(.17,.13,.10,1) end end)
     b:SetScript("OnClick",function(self) if self.entry then load(self.entry,tab=="Inbox") end end)
-    rows[i]=b
+    local star=CreateFrame("Button","CampfireTalesFavorite"..i,b)
+    star:SetSize(27,27);star:SetPoint("RIGHT",b,"RIGHT",-3,0)
+    star:SetNormalTexture("Interface\\AddOns\\CampfireTales\\Media\\StarOff")
+    star:SetScript("OnClick",function()
+        if tab=="Inbox" or not b.entry then return end
+        local e=CT.toggleFavorite(b.entry.id);if not e then return end
+        if selected==e.id and not selectedInbox then favorite:SetChecked(e.favorite);original.favorite=e.favorite end
+        refreshList();say(e.favorite and "Added to favorites." or "Removed from favorites.")
+    end)
+    star:SetScript("OnEnter",function(self) if GameTooltip then GameTooltip:SetOwner(self,"ANCHOR_TOP");GameTooltip:SetText(b.entry and b.entry.favorite and "Remove favorite" or "Favorite");GameTooltip:Show() end end)
+    star:SetScript("OnLeave",function() if GameTooltip then GameTooltip:Hide() end end)
+    if star.SetFrameLevel then star:SetFrameLevel(b:GetFrameLevel()+3) end
+    star:EnableMouse(true);if star.RegisterForClicks then star:RegisterForClicks("LeftButtonUp") end
+    b.star=star;rows[i]=b
 end
 local pageLabel=label(left,"",106,-471,"GameFontHighlightSmall",muted)
 button(left,"<",11,-466,44,function() if page>1 then page=page-1 refreshList() end end)
@@ -501,7 +539,8 @@ local heard=box(right,18,-119,253,23,100)
 local tags=box(right,295,-119,253,23,150)
 label(right,"RELIABILITY / GENRE",13,-151,"GameFontHighlightSmall",muted)
 local truth=cycle(right,CT.truthOrder,142,-145,135)
-local favorite=check(right,"Star",283,-145)
+local favoriteLabel
+favorite,favoriteLabel=check(right,"Star",283,-145);favorite:Hide();favoriteLabel:Hide()
 label(right,"SHARE:",350,-151,"GameFontHighlightSmall",muted)
 local permission=cycle(right,CT.permissionOrder,401,-145,159)
 permission:SetScript("OnEnter",function(self) GameTooltip:SetOwner(self,"ANCHOR_TOP") GameTooltip:SetText("Sharing permission: "..self.value) GameTooltip:AddLine(CT.permissionHelp[self.value] or "",1,1,1,true) GameTooltip:Show() end)
@@ -515,11 +554,11 @@ local bodyEnd=button(right,"End",499,-180,60,function() body:JumpEditorPosition(
 local notesTop=button(right,"Top",429,-381,60,function() notes:JumpEditorPosition(false) end) notesTop:SetHeight(18)
 local notesEnd=button(right,"End",499,-381,60,function() notes:JumpEditorPosition(true) end) notesEnd:SetHeight(18)
 local provenance=label(right,"",13,-472,"GameFontHighlightSmall",muted) provenance:SetWidth(548) provenance:SetWordWrap(false)
-local trailButton=button(right,"Trail",496,-468,65,function()
+local trailButton=menuButton(entryMenu,"Trail",-12,function()
     if original.trail and original.trail~="" then CT.print("Reported passage: "..original.trail) else CT.print("No relay history yet.") end
 end)
 provenance:SetWidth(400)
-local lineage=button(right,"Lineage",412,-468,80,function()
+local lineage=menuButton(entryMenu,"Lineage",-41,function()
     local e=selected and CT.find(selected)
     if not e then say("Save or select a tale to view its lineage.") return end
     local related=CT.related(e)
@@ -593,6 +632,7 @@ local function fill(e)
     provenance:SetText(CT.plain(e.receivedFrom and e.receivedFrom~="" and ("Passed on by: "..e.receivedFrom) or (e.heardFrom and e.heardFrom~="" and ("Heard from: "..e.heardFrom) or "Unshared journal entry")))
 end
 reset=function(k,draft)
+    entryMenu:Hide();libraryMenu:Hide()
     if CT.CloseQuestWindow then CT.CloseQuestWindow() end
     selected=nil selectedInbox=false original=draft or {} draftKind=k or "Tale"
     fill(draft or {kind=draftKind,author=CT.actorName(),location=CT.zone()})
@@ -601,6 +641,7 @@ reset=function(k,draft)
     say(draft and "Review the draft and save it to your journal." or "Write a new entry. Save it to your character's journal.")
 end
 load=function(e,inbox)
+    entryMenu:Hide();libraryMenu:Hide()
     if CT.CloseQuestWindow then CT.CloseQuestWindow() end
     selected=e.id selectedInbox=inbox original=e
     fill(e) formEnabled(not inbox) buttons() refreshList()
@@ -612,13 +653,15 @@ refreshList=function()
     local q=CT.trim(search:GetText()):lower()
     local source=tab=="Inbox" and CT.db.inbox or CT.db.entries
     for _,e in ipairs(source) do
-        local visible=(tab=="Inbox" or (tab=="Tales" and e.kind=="Tale") or (tab=="Rumors" and e.kind=="Rumor") or (tab=="Stars" and e.favorite))
+        local visible=(tab=="Inbox" or (tab=="Tales" and e.kind=="Tale") or (tab=="Rumors" and e.kind=="Rumor"))
         local hay=table.concat({e.title,e.body,e.author,e.tags,e.location,e.heardFrom,e.truth}," "):lower()
         local marked=CT.isQuestHook and CT.isQuestHook(e)
         if marked then hay=hay.." quest hook" end
         if visible and (not hookOnly or marked) and (q=="" or hay:find(q,1,true)) then list[#list+1]=e end
     end
-    table.sort(list,function(a,b) if a.learned==b.learned then return a.title<b.title end return a.learned>b.learned end)
+    CT.sortJournal(list,tab~="Inbox" and CT.db.settings.favoritesFirst)
+    favoritesFirst:SetChecked(CT.db.settings.favoritesFirst)
+    if tab=="Inbox" then favoritesFirst:Disable() else favoritesFirst:Enable() end
     local pages=math.max(1,math.ceil(#list/10)) page=math.min(page,pages)
     count:SetText(#list.." entries   |   "..#CT.db.inbox.." offers")
     pageLabel:SetText(page.." / "..pages)
@@ -634,9 +677,11 @@ refreshList=function()
     for i,b in ipairs(rows) do
         local e=list[(page-1)*10+i] b.entry=e
         if e then
-            b.title:SetText(CT.plain((e.favorite and "* " or "")..((CT.isQuestHook and CT.isQuestHook(e)) and "[Hook] " or "")..e.title))
+            b.title:SetText(CT.plain(((CT.isQuestHook and CT.isQuestHook(e)) and "[Hook] " or "")..e.title))
             b.info:SetText(CT.plain(e.kind.." / "..CT.permission(e).." / "..(e.author~="" and e.author or "Unknown")))
             if e.id==selected then b:SetBackdropColor(.33,.22,.12,1) else b:SetBackdropColor(.17,.13,.10,1) end
+            b.star:SetNormalTexture("Interface\\AddOns\\CampfireTales\\Media\\"..(e.favorite and "StarOn" or "StarOff"))
+            if tab=="Inbox" then b.star:Hide() else b.star:Show() end
             b:Show()
         else b:Hide() end
     end
@@ -666,7 +711,7 @@ share=button(right,"Pass along",233,-496,106,function()
     if not ok then say(err) return end
     openPanel("share",e)
 end)
-retell=button(right,"Retell",343,-496,106,function()
+retell=menuButton(entryMenu,"Retell",-70,function()
     local e=selected and CT.find(selected)
     local draft,err=CT.retellDraft(e)
     if not draft then say(err) return end
@@ -717,7 +762,7 @@ local groupChecks,groupLabels={},{}
 for i,channel in ipairs({"PARTY","RAID","GUILD"}) do
     groupChecks[channel],groupLabels[channel]=check(modal,channel:sub(1,1)..channel:sub(2):lower(),14+(i-1)*135,-255)
 end
-local namesLabel=label(modal,"Character names (comma separated; optional)",14,-282,"GameFontHighlightSmall",muted)
+local namesLabel=label(modal,"Game names (comma separated; optional)",14,-282,"GameFontHighlightSmall",muted)
 local names=box(modal,18,-299,414,24,1300)
 f:HookScript("OnHide",function() clearFormFocus() search:ClearFocus() mfield:ClearFocus() names:ClearFocus() end)
 local mode,entry,chunks,index
@@ -914,6 +959,7 @@ function CT.CaptureEnded(draft)
     if mode=="capture" then modal:Hide() mode=nil end
 end
 openPanel=function(which,e,target)
+    libraryMenu:Hide();entryMenu:Hide()
     if CT.CloseQuestWindow then CT.CloseQuestWindow() end
     if CT.CloseBooks then CT.CloseBooks() end
     if CT.CloseLibrary then CT.CloseLibrary() end
@@ -961,7 +1007,7 @@ openPanel=function(which,e,target)
         action:SetText("Send offers") back:Show()
     else
         mtitle:SetText("Listen to a storyteller")
-        mhelp:SetText("Enter their actual character name (Name-Realm if needed). Ask before recording; the journal only captures the selected speaker and channel.")
+        mhelp:SetText("Enter their actual character name (Forever: Firstname Surname; Retail: Name-Realm if needed). Ask before recording; the journal only captures the selected speaker and channel.")
         mfieldLabel:SetText("Storyteller character name")
         optionsFor({"SAY","EMOTE","PARTY","RAID","GUILD","YELL","ANY"})
         mpreview:SetText("Nothing captured yet.") action:SetText("Start listening")
@@ -1015,10 +1061,14 @@ SLASH_CAMPFIRETALES1="/campfire"
 SLASH_CAMPFIRETALES2="/cft"
 SlashCmdList.CAMPFIRETALES=function(msg)
     msg=CT.trim(msg):lower()
+    local windowAction=msg:match("^window%s+(.+)$")
+    if windowAction and CT.workspaceCommand then CT.workspaceCommand(windowAction);return end
     if msg=="horizon" and CT.OpenHorizonLinks then CT.OpenHorizonLinks();return end
     if msg=="status" then CT.print("v"..CT.version.." | "..CT.edition.." | editor mouse: "..(CT.editorMouseStatus or "none")) return end
     local minimapAction=msg:match("^minimap%s+(.+)$")
     if (msg=="minimap" or minimapAction) and CT.minimapCommand then CT.minimapCommand(minimapAction or "show") return end
+    local beaconAction=msg:match("^beacon%s+(.+)$")
+    if (msg=="beacon" or beaconAction) and CT.beaconCommand then CT.beaconCommand(beaconAction);return end
     if msg=="cancel" then CT.cancelShare() return end
     if (msg=="books" or msg=="book") and CT.OpenBooks then CT.OpenBooks() return end
     if msg=="library" and CT.OpenLibrary then CT.OpenLibrary() return end
@@ -1031,6 +1081,7 @@ end
 local prompt=CreateFrame("Frame","CampfireTalesPrompt",UIParent,"BackdropTemplate")
 prompt:SetSize(395,174) prompt:SetPoint("TOPRIGHT",UIParent,"TOPRIGHT",-65,-175)
 prompt:SetFrameStrata("DIALOG") prompt:SetClampedToScreen(true)
+CT.stackWindow(prompt)
 prompt:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=14,insets={left=3,right=3,top=3,bottom=3}})
 prompt:SetBackdropColor(.09,.07,.055,.99) prompt:SetBackdropBorderColor(.74,.49,.27,1)
 prompt:EnableMouse(true) prompt:SetMovable(true) prompt:RegisterForDrag("LeftButton")
@@ -1110,7 +1161,7 @@ function CT.RefreshPrompts()
         local nextPrompt=table.remove(pending,1)
         if validPrompt(nextPrompt) then current=nextPrompt end
     end
-    if not current then prompt:Hide() return end
+    if not current then if prompt:IsShown() then prompt:Hide() end; return end
     pReview:Hide() pLater:Show()
     if current.type=="entry" then
         local e=CT.find(current.id,CT.db.inbox)
@@ -1264,13 +1315,13 @@ function CT.OpenBackup()
         bpage:SetText("No export yet") backupStatus("Export your saved journal or a single selected entry. Save any changes first.")
     end
 end
-button(f,"Backup / Restore",502,-22,125,CT.OpenBackup)
+menuButton(libraryMenu,"Backup / Restore",-12,CT.OpenBackup)
 f:HookScript("OnHide",function() btext:ClearFocus() end)
 
 -- Target actions work with or without TRP3. No hooks into protected unit menus,
 -- no direct edits to TRP3 frames, and no automatic invitations or recording.
 do
-    local rp=panel(f,220,-126,460,392)
+    local rp=panel(f,220,-126,460,430)
     rp:SetFrameLevel(f:GetFrameLevel()+50) rp:EnableMouse(true) rp:Hide()
     label(rp,"ROLEPLAY INTERACTIONS",16,-14,"GameFontNormalLarge")
     local targetText=label(rp,"Target another player.",16,-44,"GameFontHighlight")
@@ -1280,7 +1331,7 @@ do
     local help=label(rp,"",16,-245,"GameFontHighlightSmall",muted)
     help:SetWidth(426) help:SetWordWrap(true)
     local targetTell,targetShare,targetListen,targetAsk,targetProfile
-    local useTRP=check(rp,"Use TRP3 when available",16,-293)
+    local useTRP=check(rp,"Use RP profiles when available",16,-293)
     local warnings=check(rp,"Warn about IC/OOC status",16,-321)
     local suppress=check(rp,"Suppress new RP invitations while OOC",16,-349)
     local function currentEntry()
@@ -1322,13 +1373,17 @@ do
             if CT.openRPProfile(name) then rp:Hide() f:Hide() else help:SetText("This profile could not be opened. Try opening it in TRP3.") end
         end
     end)
+    button(rp,"Link / unlink selected entry to target",16,-382,428,function()
+        local name,e=getTarget(),currentEntry();if not name or not e then help:SetText("Select a saved entry and target a player.");return end
+        local ok,msg=CT.toggleCharacterReference(name,e.id);help:SetText(CT.plain(msg or "Unavailable."))
+    end)
     local function refreshTarget()
         if not CT.db then return end
         local name,info=CT.targetPlayer()
         local own=CT.rpInfo(CT.name()).status or "Unknown"
         local trp=CT.db.settings.trp3
-        local state=trp and (CT.rpAvailable() and "TRP3 detected" or "TRP3 unavailable") or "TRP3 integration off"
-        local text=name and (CT.actorLabel(name).."  |  "..(info.status or "Status unknown")) or "Target another player to enable actions."
+        local state=trp and (CT.rpAvailable() and "RP profile reader ready" or "RP profile unavailable") or "RP profile integration off"
+        local text=name and (CT.actorLabel(name).."  |  "..(info.status or "Status unknown")..(info.provider and " | "..info.provider or "")) or "Target another player to enable actions."
         targetText:SetText(CT.plain(text.."\n"..state.."  |  Your RP status: "..own))
         local e=currentEntry()
         chosenText:SetText(CT.plain(e and ("Selected: "..e.title.." ("..e.permission..")") or "Select a saved entry to tell or pass it along."))
@@ -1368,13 +1423,13 @@ do
         help:SetText("Actions use your target's game name. Invitations require acceptance; no story or chat is sent without your choice.")
         rp:Show() refreshTarget()
     end
-    button(f,"Target / RP",631,-22,105,CT.OpenTarget)
+    menuButton(libraryMenu,"Target / RP",-43,CT.OpenTarget)
 end
 
 -- Separate opt-in world catalog; multi-level browse avoids a giant
 -- dropdown, and the catalog itself is never a saved journal or network.
 local function buildLibrary()
-    local lib=panel(f,15,-66,870,535)
+    local lib=panel(f,22,-66,870,535)
     lib:SetFrameLevel(f:GetFrameLevel()+65) lib:EnableMouse(true) lib:Hide()
     label(lib,"THE WORLD LIBRARY",16,-12,"GameFontNormalLarge")
     local total=#CT.libraryList()
@@ -1562,14 +1617,14 @@ local function buildLibrary()
         lib:Show() draw()
     end
     f:HookScript("OnHide",CT.CloseLibrary)
-    button(f,"World Library",264,-22,115,CT.OpenLibrary)
+    button(f,"World Library",330,-22,132,function() libraryMenu:Hide();entryMenu:Hide();CT.OpenLibrary() end)
 end
 buildLibrary()
 
 -- The World Library has two independent shelves: original RP material and
 -- game books discovered by reading. Books never become network offers.
 do
-    local shelf=panel(f,15,-66,870,535)
+    local shelf=panel(f,22,-66,870,535)
     shelf:SetFrameLevel(f:GetFrameLevel()+65) shelf:EnableMouse(true) shelf:Hide()
     label(shelf,"THE WORLD LIBRARY / COLLECTED BOOKS",16,-12,"GameFontNormalLarge")
     local intro=label(shelf,"Open books, scrolls and notes in the game to collect their pages here.",16,-37,"GameFontHighlightSmall",muted)
@@ -1698,7 +1753,7 @@ do
         shelf:Show() draw()
     end
     f:HookScript("OnHide",CT.CloseBooks)
-    button(f,"Collected Books",383,-22,115,CT.OpenBooks)
+    menuButton(libraryMenu,"Collected Books",-74,CT.OpenBooks)
 end
 
 
@@ -1706,12 +1761,12 @@ end
 hookFilter=button(left,"Quest hooks",167,-72,106,function()
     hookOnly=not hookOnly; page=1; refreshList()
 end) hookFilter:SetHeight(18)
-questHook=button(right,"Quest hook",150,-180,120,function()
+questHook=menuButton(entryMenu,"Quest hook",-99,function()
     local marked,err=CT.toggleQuestHook(selected)
     if marked==nil then say(err); return end
     buttons(); refreshList(); say(marked and "Marked as a local quest hook." or "Quest hook mark removed.")
 end) questHook:SetHeight(18)
-createQuest=button(right,"Create quest",280,-180,137,function()
+createQuest=menuButton(entryMenu,"Create quest",-128,function()
     local b=CT.quillBridge()
     local e=selected and CT.find(selected)
     if selectedInbox or not b or not CT.questSource(e) then say("Save a permitted entry and enable the matching Wayward Quill edition."); return end
@@ -1799,8 +1854,8 @@ local function openQuestWindow(mode)
     questPreview:SetText("")
     questWindow:Show(); drawQuestWindow()
 end
-relatedQuest=button(right,"Related quests",283,-381,134,function() openQuestWindow("related") end) relatedQuest:SetHeight(18)
-button(f,"From Quill",740,-22,105,function() openQuestWindow("recaps") end)
+relatedQuest=menuButton(entryMenu,"Related quests",-157,function() openQuestWindow("related") end) relatedQuest:SetHeight(18)
+menuButton(libraryMenu,"From Quill",-105,function() openQuestWindow("recaps") end)
 f:HookScript("OnShow",function() if CT.db then buttons() end end)
 f:HookScript("OnHide",function() questWindow:Hide() end)
 
@@ -1820,7 +1875,7 @@ end
 function CT.OpenHorizonLinks()
     if not CT.db then return end
     if not f:IsShown() then CT.toggle() end
-    if unsavedJournal() or modal:IsShown() or backup:IsShown() or questWindow:IsShown() then say("Save the draft and close dialogs first.");return end
+    if libraryMenu:IsShown() or entryMenu:IsShown() or unsavedJournal() or modal:IsShown() or backup:IsShown() or questWindow:IsShown() then say("Save the draft and close dialogs first.");return end
     local b=QuietHorizonRPBridge
     local e=not selectedInbox and selected and CT.find(selected)
     local source=e and CT.questSource(e)
@@ -1830,5 +1885,44 @@ function CT.OpenHorizonLinks()
     if ok then f:Hide() else say(err or "Quiet Horizon could not open this link.") end
 end
 -- Free space between the private notes label and the existing related-quests control.
-horizonButton=button(right,"Horizon",203,-381,74,CT.OpenHorizonLinks)
+horizonButton=menuButton(entryMenu,"Horizon",-186,CT.OpenHorizonLinks)
 horizonButton:SetHeight(18);horizonButton:Hide()
+
+-- Shared compact launcher and proportional workspace scaling.
+if CT.attachWorkspaceTools then
+    CT.attachWorkspaceTools(f,"Campfire Tales",758,-20,function() return CT.db and CT.db.settings end,function()
+        if libraryMenu:IsShown() or entryMenu:IsShown() or unsavedJournal() or modal:IsShown() or backup:IsShown() or questWindow:IsShown() then return false end
+        -- Other large child panels (book/library/target) must be closed first.
+        if f.GetChildren then for _,child in ipairs({f:GetChildren()}) do
+            if child~=left and child~=right and child.IsShown and child:IsShown() and child.GetWidth and child:GetWidth()>350 and child.GetHeight and child:GetHeight()>100 then return false end
+        end end
+        return true
+    end,CT.print)
+end
+
+CT.TutorialTargets={{new,"Create a separate tale or rumor. Save it before changing shelves.",2},{listen,"Capture a willing storyteller on a chosen channel; ask first.",6},{save,"Keep a local entry and its selected sharing permission.",2},{tell,"Prepare a permitted tale for deliberate chat narration.",5},{share,"Offer an eligible saved entry to another player with consent.",7}}
+
+-- Connected Compass routes to existing local review workflows, never accepts an offer.
+function CT.connectedPromptCount()
+ local n=0;if validPrompt(current) and current.type~='entry' then n=n+1 end
+ for _,p in ipairs(pending) do if validPrompt(p) and p.type~='entry' then n=n+1 end end;return n
+end
+function CT.OpenConnectedPrompts() CT.RefreshPrompts();if validPrompt(current) then prompt:Show();if prompt.Raise then prompt:Raise() end;return true end;return false,'No pending prompt.' end
+local function connectedCanOpen()
+ if not CT.db or (initialized and unsavedJournal()) or modal:IsShown() or backup:IsShown() or questWindow and questWindow:IsShown() then return false,'Save your journal draft and close dialogs first.' end
+ return true
+end
+function CT.OpenConnectedInbox()
+ local ok,msg=connectedCanOpen();if not ok then return false,msg end
+ if not f:IsShown() then CT.toggle() end
+ tab='Inbox';page=1;search:SetText('');local e=CT.db.inbox[1];if e then load(e,true) else refreshList() end;return true
+end
+function CT.OpenConnectedCapture()
+ local ok,msg=connectedCanOpen();if not ok then return false,msg end
+ if not CT.db.captureDraft then return false,'No captured draft.' end
+ if not f:IsShown() then CT.toggle() end;reviewCapture();return true
+end
+function CT.OpenConnectedEntry(id)
+ local e=CT.db and CT.find(id);if not e or e.private or not (e.permission=='Public' or e.permission=='Retelling' or e.permission=='Anonymous') or not CT.canRetell(e) then return false,'Entry unavailable.' end
+ return CT.OpenHorizonEntry(e)
+end

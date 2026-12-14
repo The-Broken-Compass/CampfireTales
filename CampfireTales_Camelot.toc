@@ -2,17 +2,20 @@
 ## Title: Campfire Tales
 ## Notes: Every fire has a story. Every road carries a rumor.
 ## Version: @project-version@
-## OptionalDeps: totalRP3
+## OptionalDeps: MyRolePlay, LibMSP, totalRP3
 ## SavedVariablesPerCharacter: CampfireTalesDB
 ## IconTexture: Interface\AddOns\CampfireTales\Media\CampfireIcon.tga
 ## X-Edition: Forever
 ## X-Curse-Project-ID: 1856950
 
 Core.lua
+ProfileReader.lua
+ListeningBeacon.lua
 Roleplay.lua
 Permissions.lua
 QuestBridge.lua
 HorizonBridge.lua
+CardBridge.lua
 LibraryData.lua
 LibraryCities.lua
 LibraryZones.lua
@@ -35,5 +38,11 @@ Network.lua
 Books.lua
 Backup.lua
 Editor.lua
+WorkspaceTools.lua
 Journal.lua
 Minimap.lua
+TutorialData.lua
+Tutorial.lua
+ConnectedCompass.lua
+PhaseUI.lua
+Folklore.lua

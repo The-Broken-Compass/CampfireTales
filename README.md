@@ -19,6 +19,11 @@ Campfire Tales is a roleplaying journal and player-to-player rumour network for 
 - **Minimap button.** Left-click for the journal, right-click for the World Library, drag to move.
 - **Quest hooks.** With The Wayward Quill installed, turn a permitted tale into a quest draft and bring a public recap of the quest back as a new tale.
 - **Quiet Horizon.** With Quiet Horizon installed, open the illustrations linked to a permitted tale.
+- **Guided help.** Optional in-game lessons (`/cft tutorial`, or Shift-click the minimap button) with search, replay and adjustable text size.
+- **Folklore workshop.** `/bcfolklore` groups saved tales into anthologies, keeps retellings linked to their source and turns a reviewed public Quill recap into a new private tale.
+- **Connected Compass.** `/bc` opens a shared hub for the Broken Compass addons you have installed: title search, review shortcuts and notices. Shift-right-click any Broken Compass minimap button to open it.
+- **Listening bell.** While you listen, a bell shows over the storyteller's nameplate where the client allows it. `/cft beacon off` hides it.
+- **Profile companions.** Optional MyRolePlay and MSP names fill in alongside Total RP 3. Nothing is requested or broadcast.
 
 ## Editions
 
@@ -56,6 +61,10 @@ Install each edition in its own client folder. The two installations are separat
 - `/cft target` opens the Target / RP panel for your current target.
 - `/cft minimap show`, `hide` and `reset` control the minimap button.
 - `/cft horizon` opens the selected entry in Quiet Horizon.
+- `/cft tutorial` starts or resumes the guided lessons; `/cft tutorial replay` starts over.
+- `/bcfolklore` opens the folklore workshop and `/bc` the Connected Compass hub.
+
+The addon folder also has `START-HERE.txt` (the lessons in text), `REFERENCE.txt` (full walkthroughs), `ROLEPLAY-CARD.txt` and `COLLECTION-START.txt`.
 
 The [user guide](docs/guide.md) walks through every feature with examples, including a three-player quick start. Changes are listed in the [changelog](CHANGELOG.md).
 

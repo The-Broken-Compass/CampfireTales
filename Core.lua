@@ -40,13 +40,39 @@ end
 function CT.grouped() return CT.publicCall(IsInGroup)==true end
 function CT.raided() return CT.publicCall(IsInRaid)==true end
 function CT.guilded() return CT.publicCall(IsInGuild)==true end
+-- Forever names are first name + surname, never Name-Realm. A hyphenated
+-- two-component spelling is accepted as a legacy alias, not a realm guess.
+function CT.networkName(name)
+    if not CT.safe(name) or type(name)~="string" or #name>100 or name=="" or name:find("[%c|,:;]") then return nil end
+    if CT.edition=="Forever" then
+        local a,b=name:match("^([^%s%-]+) ([^%s%-]+)$")
+        if not a then a,b=name:match("^([^%s%-]+)%-([^%s%-]+)$") end
+        if a and b then return a.." "..b end
+        return nil
+    end
+    if name:find("%s") then return nil end
+    local realm=CT.publicCall(GetNormalizedRealmName)
+    if type(realm)~="string" or realm=="" then local _,rr=CT.publicCall(UnitFullName,"player"); realm=rr end
+    if not name:find("-",1,true) and type(realm)=="string" and realm~="" then name=name.."-"..realm end
+    return name
+end
+function CT.networkKey(name)
+    local n=CT.networkName(name); return n and n:lower()
+end
+function CT.networkUnit(unit)
+    local n,r=CT.publicCall(UnitFullName,unit)
+    if CT.edition=="Forever" then
+        return CT.networkName(CT.publicCall(GetUnitName,unit,true)) or CT.networkName(n) or
+            (type(n)=="string" and type(r)=="string" and CT.networkName(n.." "..r)) or nil
+    end
+    if type(n)~="string" or n=="" then return nil end
+    if type(r)=="string" and r~="" and not n:find("-",1,true) then n=n.."-"..r end
+    return CT.networkName(n)
+end
 local knownSelf
 function CT.name()
-    local n,r=CT.publicCall(UnitFullName,"player")
-    if type(n)=="string" and n~="" then
-        if type(r)~="string" or r=="" then r=CT.publicCall(GetNormalizedRealmName) end
-        knownSelf=n..(type(r)=="string" and r~="" and "-"..r or "")
-    end
+    local n=CT.networkUnit("player")
+    if n then knownSelf=n end
     return knownSelf or "Unknown"
 end
 function CT.now() return time() end
@@ -69,6 +95,8 @@ function CT.init()
     d.bookSerial = tonumber(d.bookSerial) or 0
     if type(d.settings) ~= "table" then d.settings = {} end
     if d.settings.receive == nil then d.settings.receive = true end
+    if d.settings.favoritesFirst == nil then d.settings.favoritesFirst = true end
+    if d.settings.listeningBeacon == nil then d.settings.listeningBeacon = true end
     if d.settings.collectBooks == nil then d.settings.collectBooks = true end
     if d.settings.trp3 == nil then d.settings.trp3 = true end
     if d.settings.rpWarnings == nil then d.settings.rpWarnings = true end
@@ -257,12 +285,21 @@ function CT.startCapture(speaker,channel,session,permission)
     if CT.db.captureDraft then return false,"Review or discard your previous capture first." end
     speaker=CT.trim(speaker)
     if speaker=="" then return false,"Enter the storyteller's character name first." end
+    if CT.edition=="Forever" then
+        speaker=CT.networkName(speaker)
+        if not speaker then return false,"Enter the storyteller’s full character name (Firstname Surname)." end
+    end
     CT.capture={speaker=speaker,display=(CT.actorName and CT.actorName(speaker) or speaker),channel=channel,lines={},bytes=0,zone=CT.zone(),session=session,permission=permission,started=CT.now(),lastActivity=CT.now()}
+    if CT.CaptureBeaconChanged then CT.CaptureBeaconChanged() end
     return true
 end
 function CT.onChat(event,msg,sender)
     local c=CT.capture
     if not c or CT.locked() or not CT.safe(event) or type(event)~="string" or not CT.safe(msg) or not CT.safe(sender) or type(msg)~="string" or type(sender)~="string" then return end
+    if CT.edition=="Forever" then
+        local target,candidate=CT.networkKey(c.speaker),CT.networkKey(sender)
+        if not target or target~=candidate then return end
+    else
     local target=c.speaker:lower()
     local candidate=sender:lower()
     if target~=candidate then
@@ -272,6 +309,7 @@ function CT.onChat(event,msg,sender)
             local _,ownRealm=CT.name():lower():match("^([^-]+)%-(.+)$")
             if candidate:find("-",1,true) or targetName~=candidateName or targetRealm~=ownRealm then return end
         elseif target~=candidateName then return end
+    end
     end
     local channel=event:gsub("^CHAT_MSG_",""):gsub("_LEADER$","")
     if channel=="TEXT_EMOTE" then channel="EMOTE" end
@@ -286,6 +324,7 @@ function CT.onChat(event,msg,sender)
 end
 function CT.stopCapture()
     local c=CT.capture CT.capture=nil
+    if CT.CaptureBeaconChanged then CT.CaptureBeaconChanged() end
     if not c then return end
     local display=c.display or c.speaker
     local base=CT.clean(c.permission=="Anonymous" and "An Anonymous Tale" or "A Tale Told by "..display,94)
@@ -314,4 +353,172 @@ function CT.finishInvitedCapture()
     if CT.CaptureEnded then CT.CaptureEnded(draft) end
     if CT.NotifyCaptureReady then CT.NotifyCaptureReady() end
     return true
+end
+
+
+-- Collection-owned button factory: flat surfaces, readable text and native highlight/disabled states.
+function CT.styleButton(b)
+    if not (b and b.SetNormalTexture and b.SetPushedTexture and b.SetDisabledTexture and b.SetHighlightTexture and b.SetNormalFontObject) then return b end
+    local prefix="Interface\\AddOns\\CampfireTales\\Media\\BCButton"
+    b:SetNormalTexture(prefix.."Normal");b:SetPushedTexture(prefix.."Pressed");b:SetDisabledTexture(prefix.."Disabled");b:SetHighlightTexture(prefix.."Hover","BLEND")
+    b:SetNormalFontObject("GameFontHighlightSmall")
+    if b.SetHighlightFontObject then b:SetHighlightFontObject("GameFontHighlightSmall") end
+    if b.SetDisabledFontObject then b:SetDisabledFontObject("GameFontDisableSmall") end
+    return b
+end
+function CT.newButton(parent)
+    if type(CreateFrame)~="function" then return end
+    local b=CreateFrame("Button",nil,parent)
+    if not (b.SetNormalFontObject and b.SetNormalTexture and b.SetPushedTexture and b.SetDisabledTexture and b.SetHighlightTexture) then if b.Hide then b:Hide() end;return CreateFrame("Button",nil,parent,"UIPanelButtonTemplate") end
+    if not (b.CreateFontString and b.SetFontString) then if b.Hide then b:Hide() end;return CreateFrame("Button",nil,parent,"UIPanelButtonTemplate") end
+    local text=b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+    text:SetPoint("LEFT",b,"LEFT",4,0);text:SetPoint("RIGHT",b,"RIGHT",-4,0)
+    if text.SetDrawLayer then text:SetDrawLayer("OVERLAY",7) end
+    if text.SetJustifyH then text:SetJustifyH("CENTER") end
+    if text.SetWordWrap then text:SetWordWrap(false) end
+    b:SetFontString(text)
+    if b.RegisterForClicks then b:RegisterForClicks("LeftButtonUp") end
+    if b.EnableMouse then b:EnableMouse(true) end
+    return CT.styleButton(b)
+end
+
+function CT.toggleFavorite(id)
+    local e=CT.db and CT.find(id);if not e then return nil end
+    e.favorite=not e.favorite;return e
+end
+function CT.sortJournal(list,favoritesFirst)
+    table.sort(list,function(a,b)
+        if favoritesFirst and (a.favorite==true)~=(b.favorite==true) then return a.favorite==true end
+        if a.learned==b.learned then if a.title==b.title then return a.id<b.id end;return a.title<b.title end
+        return a.learned>b.learned
+    end)
+end
+
+-- Decorative book surfaces and bookmark-shaped navigation. Never capture mouse input.
+function CT.bookmark(b)
+    if not (b and b.SetNormalTexture and b.SetPushedTexture and b.SetDisabledTexture and b.SetHighlightTexture) then return b end
+    local p="Interface\\AddOns\\CampfireTales\\Media\\BCBookmark"
+    b:SetNormalTexture(p.."Normal");b:SetPushedTexture(p.."Pressed");b:SetDisabledTexture(p.."Disabled");b:SetHighlightTexture(p.."Hover","BLEND")
+    return b
+end
+-- Each independent window must composite as a unit. Without native top-level
+-- behavior, children of two DIALOG-strata books can render interleaved.
+-- Leave parent alpha, camera state, other addons and saved drafts untouched.
+function CT.stackWindow(f)
+    if not f or f.bcWindowStack then return end
+    f.bcWindowStack=true
+    local top=false
+    if type(f.SetToplevel)=="function" then
+        local ok,result=pcall(f.SetToplevel,f,true);top=ok and result~=false
+    end
+    if type(f.SetFlattensRenderLayers)=="function" then
+        pcall(f.SetFlattensRenderLayers,f,true)
+    end
+    -- SetToplevel raises on click/show and implicitly flattens on supported
+    -- clients. Explicit Raise on opening also covers older implementations.
+    local function raise(self)
+        if type(self.Raise)=="function" then pcall(self.Raise,self) end
+    end
+    if type(f.HookScript)=="function" then
+        f:HookScript("OnShow",raise)
+        if not top then f:HookScript("OnMouseDown",raise) end
+    end
+end
+-- Nine-slice leather cover and leaf edges; never stretch the border into the content.
+local function fixedBookTrim(f,path)
+    if not f.CreateTexture then return end
+    local cut={0,40/512,472/512,1};local slices={}
+    for y=1,3 do for x=1,3 do
+        local t=f:CreateTexture(nil,"BACKGROUND",nil,1)
+        t:SetTexture(path);t:SetTexCoord(cut[x],cut[x+1],cut[y],cut[y+1]);slices[#slices+1]=t
+    end end
+    local function layout()
+        local edge=f:GetHeight()<100 and 8 or 16
+        local left={{"TOPLEFT",0},{"TOPLEFT",edge},{"TOPRIGHT",-edge}}
+        local right={{"TOPLEFT",edge},{"TOPRIGHT",-edge},{"TOPRIGHT",0}}
+        local top={{"TOPLEFT",0},{"TOPLEFT",-edge},{"BOTTOMLEFT",edge}}
+        local bottom={{"TOPLEFT",-edge},{"BOTTOMLEFT",edge},{"BOTTOMLEFT",0}}
+        for y=1,3 do for x=1,3 do
+            local t=slices[(y-1)*3+x];t:ClearAllPoints()
+            local function anchor(point,h,v)
+                local horizontal=h[1]:find("RIGHT",1,true) and "RIGHT" or "LEFT"
+                local vertical=v[1]:find("BOTTOM",1,true) and "BOTTOM" or "TOP"
+                t:SetPoint(point,f,vertical..horizontal,h[2],v[2])
+            end
+            anchor("TOPLEFT",left[x],top[y]);anchor("BOTTOMRIGHT",right[x],bottom[y])
+        end end
+    end
+    f.bcTrimLayout=layout;layout()
+    if f.HookScript then f:HookScript("OnSizeChanged",layout) end
+end
+function CT.bookGutter(f,x,top,bottom,width)
+    if not f or not f.CreateTexture then return end
+    if not f.bcGutter then
+        local t=f:CreateTexture(nil,"BACKGROUND",nil,2)
+        t:SetTexture("Interface\\AddOns\\CampfireTales\\Media\\BookSpread.tga")
+        t:SetTexCoord(0.28125,0.322265625,20/512,492/512);f.bcGutter=t
+        f:HookScript("OnSizeChanged",function(self,_,h)
+            if self.bcGutterConfig and h>self.bcGutterConfig[1]+self.bcGutterConfig[2]+12 then t:Show() else t:Hide() end
+        end)
+    end
+    local t=f.bcGutter
+    if not x then f.bcGutterConfig=nil;t:Hide();return end
+    f.bcGutterConfig={top,bottom};t:ClearAllPoints();t:SetPoint("TOPLEFT",f,"TOPLEFT",x-width/2,-top)
+    t:SetPoint("BOTTOMRIGHT",f,"BOTTOMLEFT",x+width/2,bottom)
+    if f:GetHeight()>top+bottom+12 then t:Show() else t:Hide() end
+end
+-- A dedicated facing leaf for bookmarks, fixed to the real navigation column.
+function CT.bookLeaf(f,x,top,bottom,width)
+    if not f or not f.CreateTexture then return end
+    if not f.bcLeaf then
+        local t=f:CreateTexture(nil,"BACKGROUND",nil,2)
+        t:SetTexture("Interface\\AddOns\\CampfireTales\\Media\\BCLeaf.tga");f.bcLeaf=t
+        if f.HookScript then f:HookScript("OnSizeChanged",function(self,_,h)
+            local b=self.bcLeafBounds;if b and h>b[1]+b[2]+12 then t:Show() else t:Hide() end
+        end) end
+    end
+    local t=f.bcLeaf
+    if not x then f.bcLeafBounds=nil;t:Hide();return end
+    f.bcLeafBounds={top,bottom};t:ClearAllPoints();t:SetPoint("TOPLEFT",f,"TOPLEFT",x,-top)
+    t:SetPoint("BOTTOMRIGHT",f,"BOTTOMLEFT",x+width,bottom)
+    if f:GetHeight()>top+bottom+12 then t:Show() else t:Hide() end
+end
+-- Colophon occupies unused bookmark-leaf space, not the editable page.
+function CT.bookColophon(f,x,y,size)
+    if not f or not f.CreateTexture then return end
+    if not f.bcColophon then
+        local t=f:CreateTexture(nil,"BACKGROUND",nil,3)
+        t:SetTexture("Interface\\AddOns\\CampfireTales\\Media\\BCColophon.tga");f.bcColophon=t
+        if f.HookScript then f:HookScript("OnSizeChanged",function(self,_,h) if h<100 then t:Hide() elseif self.bcColophonEnabled then t:Show() end end) end
+    end
+    local t=f.bcColophon;f.bcColophonEnabled=x~=nil
+    if not x then t:Hide();return end
+    t:ClearAllPoints();t:SetPoint("TOPLEFT",f,"TOPLEFT",x,y);t:SetSize(size,size);t:Show()
+end
+function CT.bookWindow(f,kind)
+    if not f or f.bcBook then return end
+    f.bcBook=true
+    CT.stackWindow(f)
+    local path="Interface\\AddOns\\CampfireTales\\Media\\".."BookPage.tga"
+    if f.SetBackdrop and f.SetBackdropColor then
+        f:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",tile=false});f:SetBackdropColor(.045,.065,.075,1)
+    end
+    -- A solid backdrop avoids a second stretched border beneath the fixed trim.
+    pcall(fixedBookTrim,f,path)
+    -- On clients exposing animations, a fading page-edge accent suggests turning a page.
+    -- No layout or content is animated; no per-frame Lua work or capture interference.
+    if not (f.CreateTexture and f.CreateAnimationGroup) then return end
+    local ok=pcall(function()
+        local t=f:CreateTexture(nil,"BACKGROUND",nil,4)
+        t:SetPoint("TOPLEFT",f,"TOPLEFT",17,-17);t:SetPoint("BOTTOMRIGHT",f,"BOTTOMRIGHT",-17,17)
+        t:SetColorTexture(0.871,0.675,0.400,0.12);t:Hide()
+        local g=t:CreateAnimationGroup();local a=g:CreateAnimation("Alpha");a:SetFromAlpha(1);a:SetToAlpha(0);a:SetDuration(.18)
+        g:SetScript("OnFinished",function() t:Hide();t:SetAlpha(1) end)
+        f.bcPageTurn=function()
+            if type(GetCVarBool)=="function" then local ok,v=pcall(GetCVarBool,"reducedMotion");if ok and v==true then return end end
+            g:Stop();t:SetAlpha(1);t:Show();g:Play()
+        end
+        f:HookScript("OnShow",function() f.bcPageTurn() end)
+        f:HookScript("OnHide",function() g:Stop();t:Hide() end)
+    end)
 end

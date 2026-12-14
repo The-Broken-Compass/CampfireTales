@@ -53,14 +53,7 @@ local RECEIPT_TTL=7*24*60*60
 local function receiptID(id)
     return type(id)=="string" and #id<=30 and id:match("^[%x]+%-[%x]+%-[%x]+$")~=nil
 end
-local function playerKey(name)
-    if type(name)~="string" or name=="" or #name>100 or name:find("[%s|,]") then return nil end
-    if not name:find("-",1,true) then
-        local realm=CT.name():match("^[^-]+%-(.+)$")
-        if realm then name=name.."-"..realm end
-    end
-    return name:lower()
-end
+local function playerKey(name) return CT.networkKey(name) end
 local function receiptLedger(maxCount)
     if type(CT.db.shareReceipts)~="table" then CT.db.shareReceipts={} end
     local ledger,ordered=CT.db.shareReceipts,{}
@@ -91,8 +84,11 @@ local function acceptedReceipt(id,channel,sender)
     -- Named-only offers must be acknowledged by a successfully addressed
     -- recipient. For a group broadcast, possession of the random transfer
     -- token is the best available correlation, not cryptographic proof.
-    if not r.group and not r.targets[key] then return end
-    if r.accepted[key] or (r.count or 0)>=512 then return end
+    if not r.group and not r.targets[key] then
+        local alias=CT.edition=="Forever" and key:gsub(" ","-")
+        if not alias or not r.targets[alias] then return end
+    end
+    if r.accepted[key] or (CT.edition=="Forever" and r.accepted[key:gsub(" ","-")]) or (r.count or 0)>=512 then return end
     r.accepted[key]=true r.count=(r.count or 0)+1
     local title=CT.clean(r.title,100)
     local kind=CT.kinds[r.kind] and r.kind or "Tale"
@@ -102,7 +98,7 @@ local function acceptedReceipt(id,channel,sender)
 end
 local function validRoute(channel,target)
     if channel=="WHISPER" then
-        if CT.trim(target)=="" then return false,"Enter a recipient." end
+        if not CT.networkName(CT.trim(target)) then return false,CT.edition=="Forever" and "Enter Firstname Surname." or "Enter a character name." end
     elseif channel=="PARTY" then
         if not CT.grouped() then return false,"You are not in a party." end
     elseif channel=="RAID" then
@@ -127,8 +123,10 @@ function CT.routes(groups,names)
     for name in (names or ""):gmatch("[^,;]+") do
         name=CT.trim(name)
         if name~="" then
-            if #name>100 or name:find("[%s|]") then return nil,"Use character names separated by commas." end
-            local key=name:lower()
+            local canonical=CT.networkName(name)
+            if not canonical then return nil,CT.edition=="Forever" and "Use full character names separated by commas." or "Use character names separated by commas." end
+            if CT.edition=="Forever" then name=canonical end
+            local key=playerKey(name)
             if not seen[key] then
                 count=count+1
                 if count>12 then return nil,"Use up to 12 named recipients." end
@@ -145,7 +143,12 @@ local function sendPacket(packet,route)
     local fn=C_ChatInfo and C_ChatInfo.SendAddonMessage
     if CT.edition=="Forever" and CT.safe(fn) and fn==nil then fn=SendAddonMessage end
     if not CT.safe(fn) or type(fn)~="function" then return false,"Messaging API unavailable" end
-    local ok,res=pcall(fn,PREFIX,packet,route.channel,route.target)
+    local target=route.target
+    if route.channel=="WHISPER" then
+        local canonical=CT.networkName(target); if not canonical then return false,"Invalid recipient" end
+        if CT.edition=="Forever" then target=canonical end
+    end
+    local ok,res=pcall(fn,PREFIX,packet,route.channel,target)
     if not ok or not CT.safe(res) then return false,"Messaging API refused the packet" end
     -- Retail must report success explicitly. Older Forever APIs can return
     -- no result on a successful send. A refusal is never treated as success.
@@ -340,7 +343,9 @@ end
 function CT.receive(prefix,msg,channel,sender)
     if not CT.db or CT.locked() then return end
     if not CT.safe(prefix) or not CT.safe(channel) or type(prefix)~="string" or type(channel)~="string" or prefix~=PREFIX or not CT.safe(msg) or not CT.safe(sender) or type(msg)~="string" or type(sender)~="string" then return end
-    if #msg>255 or (sender==CT.name() or sender==CT.name():match("^[^-]+")) then return end
+    local key=playerKey(sender)
+    if #msg>255 or not key or key==playerKey(CT.name()) then return end
+    if CT.edition=="Forever" then sender=CT.networkName(sender) end
     if channel~="WHISPER" and channel~="PARTY" and channel~="GUILD" and channel~="RAID" then return end
     -- Legacy circle invitations are deliberately ignored; no response or session.
     if msg:match("^FC:") then return end

@@ -11,17 +11,9 @@ local function api()
 end
 function CT.rpAvailable()
     local a=api()
-    return a and type(a.profile)=="table" and type(a.profile.getPlayerCurrentProfile)=="function" or false
+    return (a and type(a.profile)=="table" and type(a.profile.getPlayerCurrentProfile)=="function") or (CT.db and CT.db.settings.trp3~=false and CT.ProfileReader and CT.ProfileReader.available()) or false
 end
-local function canon(name)
-    name=CT.trim(name)
-    if name=="" or #name>100 or name:find("[%s|]") then return nil end
-    if not name:find("-",1,true) then
-        local realm=CT.name():match("^[^-]+%-(.+)$")
-        if realm then name=name.."-"..realm end
-    end
-    return name
-end
+local function canon(name) return CT.networkName(CT.trim(name)) end
 function CT.samePlayer(a,b)
     a,b=canon(a),canon(b)
     return a~=nil and b~=nil and a:lower()==b:lower()
@@ -31,7 +23,7 @@ local function plainName(s)
     s=s:gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""):gsub("|T.-|t",""):gsub("|A.-|a",""):gsub("|H.-|h(.-)|h","%1"):gsub("|","")
     return CT.trim(CT.clean(s:gsub("%s+"," "),100))
 end
-local function getInfo(name)
+local function getInfo(name,providerID)
     local a=api()
     if not a then return nil end
     local p,reg=a.profile,a.register
@@ -42,7 +34,7 @@ local function getInfo(name)
             profileID=call(p.getPlayerCurrentProfileID)
         end
     elseif type(reg)=="table" then
-        local id=canon(name)
+        local id=providerID or canon(name)
         if not id then return nil end
         if call(reg.isIDIgnored,id)==true or call(reg.isUnitIDKnown,id)==false then return nil end
         -- Current and older API shapes: either a registered profile directly,
@@ -64,12 +56,24 @@ local function getInfo(name)
     local status=CT.safe(state.RP) and (state.RP==1 and "IC" or state.RP==2 and "OOC" or nil) or nil
     return {display=display~="" and display or nil,status=status,profileID=type(profileID)=="string" and profileID or nil}
 end
-function CT.rpInfo(name)
+local function nativeInfo(name)
     -- Even if TRP3 loads late, returns an unexpected profile, or changes APIs,
     -- the addon falls back to game names and unknown status without errors.
     local ok,info=pcall(getInfo,name)
     if ok and info then return info end
     return {}
+end
+function CT.rpInfo(name)
+ if CT.db and CT.db.settings.trp3==false then return {} end
+ local P=CT.ProfileReader
+ if P and P.ignored(name) then return {} end
+ local v=nativeInfo(name);if v.display then v.provider='TRP3';return v end
+ if CT.edition=='Forever' and P then for _,alias in ipairs(P.keys(name)) do if alias~=name then local ok,info=pcall(getInfo,name,alias);if ok and info and info.display then info.provider='TRP3';return info end end end end
+ if P and not CT.locked() then
+  local own=name==CT.name() or CT.samePlayer(name,CT.name()) or (P.key(name)~=nil and P.key(name)==P.key(P.unit("player")));local r=P.read(name,own)
+  if r then return r end
+ end
+ return v
 end
 function CT.actorName(name)
     name=name or CT.name()
@@ -101,9 +105,7 @@ end
 function CT.targetPlayer()
     if CT.locked() or CT.publicCall(UnitIsPlayer,"target")~=true then return nil end
     if CT.publicCall(UnitIsUnit,"target","player")==true then return nil end
-    local n,r=CT.publicCall(UnitFullName,"target")
-    if type(n)~="string" or n=="" then return nil end
-    local name=canon(n..(type(r)=="string" and r~="" and "-"..r or ""))
+    local name=CT.networkUnit("target")
     if not name or CT.samePlayer(name,CT.name()) then return nil end
     return name,CT.rpInfo(name)
 end
