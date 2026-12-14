@@ -77,6 +77,8 @@ local function create()
         if self.dragging then return end
         local t=public(GetTime)
         if self.ignoreClickUntil and number(t) and t<self.ignoreClickUntil then return end
+        if which=='RightButton' and BrokenCompassConnected and type(IsShiftKeyDown)=='function' and IsShiftKeyDown() then BrokenCompassConnected.open('Home');return end
+        if which=='LeftButton' and CT.Tutorial and type(IsShiftKeyDown)=='function' and IsShiftKeyDown() then CT.Tutorial.open(false);return end
         if which=="RightButton" and CT.OpenLibrary then CT.OpenLibrary()
         elseif CT.toggle then CT.toggle() end
     end)
@@ -98,6 +100,8 @@ local function create()
         GameTooltip:SetText("Campfire Tales")
         GameTooltip:AddLine("Left-click: Open journal",1,1,1)
         GameTooltip:AddLine("Right-click: World Library",1,1,1)
+        GameTooltip:AddLine("Shift-left-click: Guided help / tutorials",.85,.85,.75)
+        GameTooltip:AddLine("Shift-right-click: Connected Compass",.85,.85,.75)
         GameTooltip:AddLine("Drag: Move around the minimap",.85,.73,.52)
         GameTooltip:Show()
     end)

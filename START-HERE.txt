@@ -1,0 +1,253 @@
+Right-edge bookmarks switch sections. Finish the in-game guide for a reminder: README.txt contains the full tutorials and examples.
+
+EDITIONS: Forever and Retail | 0.2.34
+Install in World of Warcraft\_forever_\Interface\AddOns\ (Forever)
+or World of Warcraft\_retail_\Interface\AddOns\ (Retail)
+Expected manifest: CampfireTales\CampfireTales_Mainline.toc (Retail) or CampfireTales_Camelot.toc (Forever)
+
+CAMPFIRE TALES | A BEGINNER'S FIELD GUIDE
+Start with the first two lessons; the rest are optional. Read COLLECTION-START.txt
+if you have never installed an addon. Full details and examples: REFERENCE.txt.
+
+IN GAME: /cft tutorial opens guided help. Use Next, Back, Find next,
+Close / resume later, Skip guide or Replay. Each new addon version offers the
+guide once; Later dismisses this version only. Shift-click the minimap icon
+to reopen it, or use /cft tutorial replay to start from the beginning.
+Text cycles lesson size (100/125/150%); Move right/left moves the guide.
+Scroll to the end of each step; Close / resume later keeps your place.
+
+C01. Open your journal
+WHY: Keep your character's stories and rumors in one place.
+DO: Type /cft. Right-edge tabs: Tales are stories; Rumors are leads; Inbox holds offers. Use Help / tutorials anytime. Check Favorites first to sort starred entries to the top. Drag the bottom-right corner to resize.
+CHECK: Switch between Tales and Rumors. Search filters the current list. /cft opens it even with no minimap. Click an exposed book or its title to bring it forward.
+
+Detailed reference (optional):
+WHY: A journal gives your character a place to keep stories without searching
+chat history. A tale is a story; a rumor is an unverified lead, not a game quest.
+DO: Type /cft. Tales and Rumors are your saved shelves. Inbox holds offered
+entries; click the star on a saved entry to favorite it. World Library is a separate catalog. Collected
+Books holds readable game texts you actually encounter. Left-click the minimap
+icon to open/close, right-click for World Library; drag to reposition.
+Help / tutorials is directly in the header. Use Text to enlarge lesson text;
+Move right/left shifts the guide out of your way. More tools holds backup, target/RP and collected books. Entry tools holds
+secondary actions for the current saved entry. Core Save/Tell/Pass stay visible.
+CHECK: Switch shelves and return to Tales. Search only filters the current
+view; clearing it restores the list. If the launcher is missing, /cft minimap
+reset restores it (unless Horizon hides the whole map). Use /cft directly.
+NEXT: C02; no other players or addons required.
+
+C02. Save your first tale
+WHY: Save a story so you can find it again.
+DO: Tales > + New entry. Enter a title and write a few lines in The words. Choose Private, then Save. Other details are optional. Click the star on its right after saving.
+CHECK: Search for your title. Select it to read or edit. Save changes before leaving. Favorites first moves starred entries up.
+
+Detailed reference (optional):
+WHY: A saved entry is reusable, while an unfinished draft can be lost. Metadata
+(title, author, region, source, tags and reliability) makes finding it easier.
+DO: Tales > + New entry. Title: The Lantern Beneath Darkshire. Type: Tale.
+Words: "A lantern shone on an empty road long after the watchman had gone."
+Use your character's name for author and Darkshire for place. Add a tag such as
+lantern. Reliability/genre is a fictional label, not a truth check. Keep any
+personal reminder in Private Notes. Choose Private for this first exercise.
+Save, then click the star on the right of its list row if desired. Select the saved entry to edit it. Click inside the
+words to place the caret; drag/Shift-click to select, double-click a word,
+Ctrl+C/X/V/A to copy/cut/paste/select all; use Top/End or scroll for long text. For supported editable text fields, Tab moves to the next visible enabled field in the same form and Shift-Tab moves back; Escape clears focus. The guide Editor button cycles editor text size; /cft text 125 or /cft text 150 also enlarges editor text, /cft text 100 restores it. Short fields may be capped to fit. These settings do not enlarge all labels; use window scaling for the rest.
+CHECK: Find the title with Search, clear Search, then check Favorites first if desired.
+Save after changes. If navigation is blocked, save/discard the draft first.
+
+C03. Choose who can read a story
+WHY: Choose who can read or reuse your story.
+DO: Open an entry, choose its Share setting and Save. Private keeps it local. Hover the setting for details; use Public only for a story you want shared.
+CHECK: Private entries cannot be passed or told through the addon. Already shared copies cannot be recalled.
+
+Detailed reference (optional):
+WHY: RP knowledge should travel only as the author allows. Permissions also
+control what can be transferred to companions and portable backups.
+DO: Open a saved entry, hover the Share permission selector, choose and Save.
+Public: may circulate and be adapted. Personal: may circulate unchanged with
+credit. Confidential: original owner may send to named recipient only; no group
+broadcast or public narration; recipient cannot relay, narrate or
+export it. Anonymous: share/retell with identifying metadata masked, but prose can still
+identify people and direct sender is visible. Retelling: credited adaptations
+allowed. Private: stays local; cannot share, narrate, retell or export.
+CHECK: Try a Private practice entry, observe restricted actions, then make a
+SEPARATE invented Public example for subsequent lessons. Received words are
+read-only; local notes and the inline star remain editable. Inherited permissions cannot
+be relaxed. Save before sharing. Revocation cannot recall copies already sent.
+See REFERENCE: KNOWLEDGE AND SHARING PERMISSIONS for the exact rules.
+
+C04. Find a story to tell
+WHY: Find a ready-made story or idea for roleplay.
+DO: Type /cft library. Browse a subject, preview a tale or rumor, then choose Learn entry.
+CHECK: Find it in Tales or Rumors. Clear filters if nothing appears. These are fictional prompts, not real game quests.
+
+Detailed reference (optional):
+WHY: You need not invent a story from scratch. The World Library offers
+[Forever]
+589 original fictional entries for this edition, not official lore.
+[Retail]
+1,163 original fictional entries for this edition, not official lore.
+[Both editions]
+DO: /cft library. Choose Zones > Duskwood, Tales, Spooky (or search for
+The Last Lantern of Raven Hill). Browse subject and entry pages separately.
+Preview and Learn entry to put only that entry into your journal; Open journal
+entry to read it. Try Dungeons and Rumor hook, or Classes and Humor. Clear all
+filters when a search returns nothing; filters combine. A rumor may suggest
+roleplay with a friend, not an actual NPC, item, quest or server event.
+CHECK: Find the learned copy in Tales/Rumors. Star it or save a private note.
+If permitted, Entry tools > Retell makes a separate editable adaptation with lineage/credit.
+The original remains unchanged. Keep the character's IC knowledge plausible.
+
+C05. Tell a story aloud
+WHY: Tell a long story in manageable pieces.
+DO: With willing listeners, select a saved Public tale, choose Tell aloud and a chat channel. Confirm it, then click Tell next passage.
+CHECK: Check chat before sending another passage. Stop if the audience is wrong.
+
+Detailed reference (optional):
+WHY: A long story is easier to perform in short passages with room for replies.
+DO: Select your Public practice tale, Tell aloud. Choose SAY for nearby
+players, or PARTY for grouped friends. Click Tell next passage, review the
+channel confirmation, confirm, and inspect actual chat. Click again for later
+passages only when ready; Previous revisits a segment. Changing channel needs
+new confirmation. Cancel if the audience is wrong. No automatic narration.
+CHECK: Only the intended channel receives the passage. A friend need not have
+CFT to hear it. Do not test in public chat without agreement. If chat is blocked
+by the client, do not retry in another channel without consent.
+
+C06. Listen to a friend
+WHY: Keep a friend's story with their permission.
+DO: Ask first. Open Listen / Capture, enter their game name (Forever: Firstname Surname; Retail: Name-Realm if needed) and channel, then Start listening. Stop & review when finished; Save privately.
+CHECK: A bell marks your storyteller, even with the journal closed. If unavailable, look for Listening at the top of your screen. Stop to clear it; /cft beacon off hides it.
+
+Detailed reference (optional):
+WHY: Capture preserves a spoken story without archiving unrelated chat.
+DO: Ask the storyteller. Listen / Capture: enter their actual game character
+name (Forever: Firstname Surname; Retail: Name-Realm if needed), choose their channel and Start listening. Reopen
+CFT and Stop & review. Rename the suggested title, edit and Save. Manual
+capture defaults to Private; change permission only with the author's consent.
+OR: both use CFT. Teller chooses Tell aloud, narration channel and a named or
+group audience; Invite listeners enables when a valid audience is chosen.
+Recipient selects Listen or Decline; teller waits for ready notice and confirms
+narration channel. Review, Discard or Later when it ends. Manual Stop works too.
+CHECK: No passive recording, whispers or other storytellers captured; declined
+invites record nothing. Missing end signals time out after inactivity. Invited
+captures inherit permission. SAY range is not the same as invitation routing.
+The listening bell is visible only to you. It follows a visible, permitted
+nameplate when the game exposes the storyteller; otherwise a small Listening
+label appears. The game may hide it in combat or restricted contexts. Closing
+or minimizing the journal does not stop listening. /cft beacon off hides the
+marker without stopping capture; /cft beacon on enables it again.
+
+C07. Share a story
+WHY: Give a friend a copy of a story.
+DO: Select a Public entry and Pass along. Choose a willing recipient or group. Use game names, including surnames on Forever. They can Accept, Decline, Review or Later.
+CHECK: Acceptance puts a copy in their journal. Private notes never travel. /cft cancel stops unsent packets.
+
+Detailed reference (optional):
+WHY: Passing transfers a journal copy; it is NOT speaking the story or inviting
+someone to record it. The recipient decides whether to keep it.
+DO: Save a Public rumor called A Missing Lantern. Pass along; choose valid
+Party/Raid/Guild or named recipients (comma separated, up to 12). Send offers.
+Recipient: Accept, Decline, Review (Inbox) or Later. Accept adds the copy;
+Later leaves it pending; a receipt indicates actual acceptance, not just send.
+CHECK: Try one accept and one Later/Decline. No private note travels; duplicate
+copies suppressed. Entry tools > Trail shows reported relay history, not proof of truth.
+Use /cft cancel to stop unsent packets. Receive offers can be disabled.
+Confidential is named-only. Use matching current versions and a permitted
+channel; send success is not guaranteed delivery. No cross-client live transfer.
+
+C08. Collect books and find players
+WHY: Keep books you've read and find roleplay shortcuts.
+DO: Read a game book page by page, then /cft books. Target a friend and /cft target for optional story actions.
+CHECK: Collected Books only contains supported material you've read. TRP3 is optional; you can enter names yourself.
+
+Detailed reference (optional):
+WHY: Books preserve readable in-game material; target shortcuts reduce typing.
+DO: Open a native readable book/scroll in WoW, turn through each page you can
+read. /cft books opens the local, read-only shelf. Browse/search it; revisit
+unread pages in the game to complete the collected copy. Some readers are not
+supported; no bypass or automatic unread-page collection.
+Target a willing player, then /cft target or More tools > Target / RP. Offer to tell, Pass
+selected entry, Listen to target or Ask for a tale prefill the actual name.
+Ask for a tale lets them choose or decline, never exposes their library.
+TRP3, if installed, adds cached RP name/status and Open TRP3 profile where
+supported. IC/OOC warnings and optional suppression are in More tools > Target / RP.
+CHECK: Disable Use RP profiles to see the manual fallback. Unknown status is not a
+permission grant. No remote profile edits, mandatory setup or passive capture.
+
+C09. Back up your journal
+WHY: Keep a portable copy of shareable stories.
+DO: Save, then /cft backup. Export journal and copy all pages into safe local files. Restore backup imports one page at a time.
+CHECK: Private and Confidential entries and private notes are excluded. Keep a secure local WTF backup for complete recovery.
+
+Detailed reference (optional):
+WHY: Portable backups preserve permitted stories, not everything in your journal.
+DO: Save, /cft backup, Export journal or Export selected. Select all and copy
+ALL pages into separate local text files. CFTBACKUP2 excludes private/confidential
+entries, all private notes, books, settings and pending items; anonymous fields
+are masked. Restore backup > paste one complete page > Restore page. Use a
+spare character or safe test; do not delete the original. Duplicate entries
+skip, modified versions become copies. Keep full local WTF securely if you
+need complete private recovery; never distribute raw SavedVariables.
+Header -/+ scales, _ minimizes to compact launcher, + returns; save or
+discard drafts and close dialogs first. /cft window reset resets size.
+CHECK: Review included/excluded counts and restore report; missing restricted
+content is intended. Exported codes are not encryption. Use REFERENCE for limits.
+
+C10. Turn a story into an adventure
+WHY: Turn a story into an adventure or image if you own companion addons.
+DO: Save a Public rumor. Entry tools > Create quest opens Quill; Entry tools > Horizon links an illustration. Review before saving.
+CHECK: Private, Personal and Confidential sources cannot be used. No other addon is required for normal storytelling.
+
+Detailed reference (optional):
+WHY: You can turn shared folklore into a playable story or visual chronicle.
+DO: With Quill installed, save a Public rumor The Missing Compass. Open Entry tools > Quest hook, filter Quest hooks, then Entry tools > Create quest. Review projected credit and text
+in Quill; create draft, rewrite spoilers, add objectives and an ending. Entry tools > Related quests lists local adaptations; source permission is rechecked before creation.
+With Horizon installed, select saved Public/Retelling/Anonymous tale/rumor,
+click Entry tools > Horizon or /cft horizon. Link and explicitly save a stage composition.
+Quill's public recap can return as a Private CFT draft; review, save, and choose
+permission before sharing. No automatic publication or progress change.
+CHECK: Private/Personal/Confidential sources are excluded from both links and
+adaptation; private notes never copied. Previously made copies/images are not
+recalled by later permission changes. Without either companion, continue in CFT.
+See REFERENCE: OPTIONAL WAYWARD QUILL INTEGRATION and OPTIONAL QUIET HORIZON.
+
+C11. Share rumors on a Roleplay Card
+WHY: Let others see a few approved rumors on your card.
+DO: Save an eligible Public, Retelling or Anonymous rumor. In Horizon /qh card > Optional details, select up to three rumors. Review, then publish if desired.
+CHECK: Private rumors and notes are excluded. Unpublish to stop new requests; existing copies cannot be recalled.
+
+Detailed reference (optional):
+WHY: An approved rumor gives other characters a reason to approach you. Gossip
+is not verified fact, and the author's permission matters.
+DO: Save a Rumor with Public, Retelling or Anonymous permission, if appropriate.
+In Horizon /qh card > Optional details, Next rumor and Add / remove; select up to three. Review
+the exact public text and credit, then Publish in Horizon only if approved.
+Anonymous hides source credit, not identifying details in your own words.
+CHECK: Private, Confidential, Personal and Tale entries are unavailable.
+Changing a selected rumor's permission can invalidate publication. Clear rumors
+and review again if a source is removed. Unpublish stops future sharing, not
+existing copies. Campfire works without Horizon. See ROLEPLAY-CARD.txt.
+
+PROFILE COMPANIONS 0.2.29: Optional MyRolePlay/MSP names and status supplement TRP3 attribution. Link a permitted journal entry to the selected character locally for the Quiet Horizon dossier.
+Cache only: mouse over or open profiles in your chosen RP addon. No second profile broadcaster, no automatic requests.
+
+C12. Use tales in character exchange
+WHY: Carry permitted stories and rumors with a character.
+DO: In Quiet Horizon use /qh exchange. Choose linked card rumors or select up to three extra eligible entries for a bundle. Copy the string or preview and import one with Campfire enabled.
+CHECK: Private, Confidential and Personal entries are excluded. Imported stories keep permission and credit; they are new local copies, not automatic offers.
+
+C13. Find your way with Connected Compass
+WHY: Open installed companion addons and find saved records in one place.
+DO: Type /bc. Home opens an installed addon; Search finds saved titles; Notices opens existing review screens. Relations uses Quiet Horizon: target a player, choose a category, write and save a private note.
+CHECK: Missing companions are optional. Notices never accept or send anything. Relationship records stay local and are not included in exports.
+
+C14. Create an anthology and retell a legend
+WHY: Group saved tales into ordered chapters and compare variants.
+DO: Type /bcfolklore. List entries, enter a title and chapter numbers, then Save anthology. Read chapters or Export anthology. Paste a BCA1 string, Preview import and Confirm import. Use View lineage and Save retelling with an original number, new title and text.
+CHECK: Restricted or revised sources block export. Retellings preserve lineage and are unverified. Imports create local copies only.
+
+C15. Save a Quill recap as a tale
+WHY: Keep a reviewed record of an adventure.
+DO: In /bcfolklore choose List Quill recaps, enter a number and Preview recap. Read the text and click Save recap.
+CHECK: Only public recap text enters the new Private tale. No automatic sharing.

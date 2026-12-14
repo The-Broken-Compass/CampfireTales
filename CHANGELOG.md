@@ -2,6 +2,22 @@
 
 Campfire Tales ships as two editions from one source tree: Forever (WoW: Forever) and Retail. Up to 0.2.7 they were built separately; Retail versions carried a `-retail.N` suffix.
 
+## 0.2.34 (beta)
+
+Upstream released 0.2.14 to 0.2.34 as paired Forever and Retail builds, last shipped in the Broken Compass Composer Recovery collection. This port brings them into the one package.
+
+- **Guided help.** In-game lessons from the journal header (Help / tutorials), `/cft tutorial` or Shift-click on the minimap button. Search, replay, skip, move the guide to either side and set the text to 100, 125 or 150%. The first login after an update offers the guide once.
+- **Book-style journal.** Leather cover, page textures, right-edge bookmarks, inline stars and Favorites first. Windows resize from the corner and stack properly when they overlap.
+- **Folklore workshop (`/bcfolklore`).** Anthologies with ordered chapters and BCA1 export/import, retellings that keep their lineage, and saving a reviewed public Quill recap as a new Private tale.
+- **Connected Compass (`/bc`).** A shared hub for the installed Broken Compass addons: local title search, review shortcuts, notices and private relationships from Quiet Horizon. Shift-right-click any Broken Compass minimap button. Nothing sends or accepts on its own.
+- **Roleplay Card.** Optional bridge to Quiet Horizon's public card and Character Exchange (`/qh exchange`): link card rumors, bundle up to three extra eligible entries. Private, Confidential and Personal entries never go across.
+- **Listening bell.** A bell above the storyteller's nameplate while you listen, or a local Listening label. `/cft beacon off` hides it; it never sends anything.
+- **Profile companions.** MyRolePlay and MSP names and status supplement TRP3 attribution, read from that addon's cache only.
+- **Network.** Forever routes by full character name, with legacy aliases; Retail keeps realm handling.
+- Player docs now ship in the addon folder: `README.txt`, `START-HERE.txt`, `REFERENCE.txt`, `ROLEPLAY-CARD.txt` and `COLLECTION-START.txt`. Where Forever and Retail differ, both versions are in the one file.
+- New files `ProfileReader.lua`, `ListeningBeacon.lua`, `CardBridge.lua`, `WorkspaceTools.lua`, `TutorialData.lua`, `Tutorial.lua`, `ConnectedCompass.lua`, `PhaseUI.lua` and `Folklore.lua`, loaded by both TOCs, and 17 new textures in `Media/`. Both starter libraries are unchanged: 589 entries on Forever, 1,163 on Retail.
+- Upstream QA notes are in `docs/qa/`.
+
 ## 0.2.13 (beta)
 
 Upstream released 0.2.9 to 0.2.13 as paired Forever and Retail builds. This port brings all of them into the one package.
